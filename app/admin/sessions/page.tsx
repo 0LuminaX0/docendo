@@ -47,6 +47,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <h1>Sessions</h1>
           <p className="note">
             {all.length} {all.length === 1 ? "session" : "sessions"}{find ? ` matching “${find}”` : ""}, newest first. Team, trial and demo sessions are under &quot;Team and tests&quot;.
+            {view.hidden ? (
+              <>
+                {" "}Hidden sessions are shown, marked. <Link href={viewHref("/admin/sessions", view, { hidden: false }, keep)}>Leave them out</Link>.
+              </>
+            ) : t.hiddenInView > 0 ? (
+              <>
+                {" "}{t.hiddenInView} hidden from the results {t.hiddenInView === 1 ? "is" : "are"} left out: <Link href={viewHref("/admin/sessions", view, { hidden: true }, keep)}>show {t.hiddenInView === 1 ? "it" : "them"}</Link>.
+              </>
+            ) : null}
           </p>
         </div>
         <div className="adm-actions">
@@ -68,6 +77,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           {view.scope !== "participants" && <input type="hidden" name="scope" value={view.scope} />}
           {view.days && <input type="hidden" name="days" value={view.days} />}
           {view.topic && <input type="hidden" name="topic" value={view.topic} />}
+          {view.hidden && <input type="hidden" name="hidden" value="1" />}
           {q.cond && <input type="hidden" name="cond" value={q.cond} />}
           <input className="input" type="search" name="q" defaultValue={find} placeholder="Code, label or session id" aria-label="Find a session" />
         </form>
@@ -81,9 +91,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             {rows.map((s) => {
               const rec = String(s.practiceView ?? s.condition) === "recursive";
               return (
-                <tr key={String(s.sid)}>
+                <tr key={String(s.sid)} className={s.hidden ? "hid" : undefined}>
                   <td>{when(s.startedAt)}</td>
-                  <td>{String(s.pid ?? "–")} {s.codeLabel ? <span className="note">“{String(s.codeLabel)}”</span> : null} <span className="note">{String(s.entry ?? "")}{s.demo ? ", demo" : ""}{s.phase === "delayed" ? ", follow-up" : ""}{Number(s.browserStarts ?? 0) > 1 ? `, start ${String(s.startNo)} of ${String(s.browserStarts)} in this browser` : ""}</span></td>
+                  <td>{String(s.pid ?? "–")} {s.codeLabel ? <span className="note">“{String(s.codeLabel)}”</span> : null} <span className="note">{String(s.entry ?? "")}{s.demo ? ", demo" : ""}{s.phase === "delayed" ? ", follow-up" : ""}{Number(s.browserStarts ?? 0) > 1 ? `, start ${String(s.startNo)} of ${String(s.browserStarts)} in this browser` : ""}</span>{s.hidden ? <span className="adm-pill hid" title={typeof s.hiddenNote === "string" ? s.hiddenNote : undefined}>hidden</span> : null}</td>
                   {topics.length > 1 && <td>{String(s.topic)}</td>}
                   <td><span className={`adm-pill ${rec ? "rec" : "dir"}`}>{rec ? "recursive" : "direct"}</span></td>
                   <td>{String(s.reachedStep)}</td>

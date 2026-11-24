@@ -1175,6 +1175,16 @@ textarea.dictating::placeholder { color: transparent; }
 .sd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); }
 .sd-meta .adm-pill { margin: 0; }
 .sd-meta code { font: 600 12px ui-monospace, Menlo, monospace; }
+/* a session hidden from the results (components/admin/HideSession.tsx) */
+.sd-hide { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0 0; }
+.sd-hide .input { flex: 1 1 260px; max-width: 420px; padding: 6px 10px; font-size: 13.5px; }
+.sd-hide .btn svg { vertical-align: -2px; margin-right: 4px; }
+.sd-hide.on { padding: 10px 14px; border-radius: 10px; background: #fff4dc; color: #7a4f00; }
+.sd-hide.on p { margin: 0; flex: 1 1 320px; font-size: 13.5px; }
+.sd-hide.on code { font: 600 12px ui-monospace, Menlo, monospace; }
+.sd-hide-err { margin: 0; flex-basis: 100%; font-size: 13px; color: #9f1c13; }
+.adm-pill.hid { background: #fff4dc; color: #7a4f00; }
+.adm-sessions tr.hid td { opacity: 0.62; }
 .sd-qs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .sd-qs li { display: flex; flex-direction: column; gap: 3px; padding-bottom: 10px; border-bottom: 1px solid #eef0f3; }
 .sd-qs li:last-child { border-bottom: 0; padding-bottom: 0; }

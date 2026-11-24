@@ -10,9 +10,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Redis } from "@upstash/redis";
 
-import { mean, tables, toCsv, type Ev } from "../lib/analytics";
+import { markHidden, mean, tables, toCsv, type Ev } from "../lib/analytics";
 
 const EVENTS_KEY = "docendo:events:v1";
+const HIDDEN_KEY = "docendo:hidden:v1"; // sessions the team hid from the results (lib/server/admindata.ts)
 
 // .env, and .env.local (what `vercel env pull .env.local` writes)
 for (const f of [".env", ".env.local"]) {
@@ -47,12 +48,34 @@ async function load(from?: string): Promise<Ev[]> {
   return parse(readFileSync(local, "utf8").split("\n"));
 }
 
+/** The sessions hidden from the results, by sid (Upstash, else .data/hidden.json; none with --from). */
+async function loadHidden(from?: string): Promise<Record<string, { note?: string; at?: string }>> {
+  if (from) return {};
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  const parse = (v: unknown) => {
+    try {
+      return (typeof v === "string" ? JSON.parse(v) : v) as { note?: string; at?: string };
+    } catch {
+      return {};
+    }
+  };
+  if (url && token) {
+    const raw = (await new Redis({ url, token, automaticDeserialization: false }).hgetall(HIDDEN_KEY)) as unknown;
+    const pairs: [string, unknown][] = Array.isArray(raw) ? raw.flatMap((k, i) => (i % 2 === 0 ? [[String(k), raw[i + 1]] as [string, unknown]] : [])) : Object.entries((raw ?? {}) as Record<string, unknown>);
+    return Object.fromEntries(pairs.map(([k, v]) => [k, parse(v)]));
+  }
+  const local = join(".data", "hidden.json");
+  return existsSync(local) ? (JSON.parse(readFileSync(local, "utf8")) as Record<string, { note?: string; at?: string }>) : {};
+}
+
 // ---------- commands ----------
 
 const [cmd = "summary", ...rest] = process.argv.slice(2);
 const from = rest.includes("--from") ? rest[rest.indexOf("--from") + 1] : undefined;
 const events = await load(from);
-const t = tables(events);
+const raw = tables(events);
+const t = { ...raw, sessions: markHidden(raw.sessions, await loadHidden(from)) }; // every session stays, marked
 
 if (cmd === "export") {
   const dir = join("data", `export-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`);

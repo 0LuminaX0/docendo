@@ -54,6 +54,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <h1>Dashboard</h1>
           <p className="note">
             {view.scope === "participants" ? "Participants' sessions (their own code, not demo)." : view.scope === "team" ? "Team, shared-code and demo sessions: tests of the app, kept out of the study's numbers." : "Every session, tests included."}
+            {view.hidden ? (
+              <> Sessions hidden from the results are counted here. <Link href={viewHref("/admin", view, { hidden: false })}>Leave them out</Link>.</>
+            ) : t.hiddenInView > 0 ? (
+              <> {t.hiddenInView} {t.hiddenInView === 1 ? "session" : "sessions"} hidden from the results (on {t.hiddenInView === 1 ? "its" : "their"} page) not counted: <Link href={viewHref("/admin/sessions", view, { hidden: true })}>see {t.hiddenInView === 1 ? "it" : "them"}</Link>.</>
+            ) : null}
           </p>
         </div>
         <Legend />
