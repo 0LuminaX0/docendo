@@ -8,6 +8,7 @@ import { eventStore } from "@/lib/server/events";
 import { keyText, packFor } from "@/lib/server/content";
 import { answerText, surveyQuestions, type SurveyQuestion } from "@/lib/server/survey";
 import AdminShell from "@/components/admin/AdminShell";
+import HideSession from "@/components/admin/HideSession";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Docendo: session", robots: { index: false, follow: false } };
@@ -133,6 +134,7 @@ export default async function Page({ params }: { params: Promise<{ sid: string }
           <p className="sd-meta">
             <span className={`adm-pill ${rec ? "rec" : "dir"}`}>{rec ? "recursive" : "direct"}</span>
             <span>{str(s.entry)}{s.demo ? ", demo" : ""}</span>
+            {s.hidden === true && <span className="adm-pill hid">hidden from results</span>}
             {s.phase === "delayed" && <span>follow-up test</span>}
             {/* a participant code for everyone: this browser's other starts (the number cookie or the page's storage) */}
             {Number(s.browserStarts ?? 0) > 1 && (
@@ -155,6 +157,7 @@ export default async function Page({ params }: { params: Promise<{ sid: string }
             )}
             <span className="note">{sid}</span>
           </p>
+          <HideSession sid={sid} hidden={s.hidden === true} note={typeof s.hiddenNote === "string" ? s.hiddenNote : null} at={typeof s.hiddenAt === "string" ? s.hiddenAt : null} />
         </div>
       </div>
 

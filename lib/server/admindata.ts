@@ -6,7 +6,7 @@ import { randomInt } from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { config } from "./env";
 import { EVENTS_KEY } from "./events";
-import { tables, type Ev } from "../analytics";
+import { markHidden, tables, type Ev } from "../analytics";
 import { balancedDraws, isShared } from "../codes";
 export { conditionFor } from "../codes";
 
@@ -43,9 +43,11 @@ export async function loadEvents(): Promise<Ev[]> {
   return events;
 }
 
+/** The research tables, each session marked `hidden` (with `hiddenNote`) when the team took it out of the results. */
 export async function loadTables() {
-  const events = await loadEvents();
-  return { events, ...tables(events.map((e) => ({ ...e }))) };
+  const [events, hidden] = await Promise.all([loadEvents(), listHidden()]);
+  const t = tables(events.map((e) => ({ ...e })));
+  return { events, ...t, sessions: markHidden(t.sessions, hidden) };
 }
 
 // ---------- access codes made in the admin panel ----------
@@ -191,4 +193,51 @@ export async function deleteCode(code: string): Promise<boolean> {
     await writeFileData(d);
   }
   return true;
+}
+
+// ---------- sessions hidden from the results ----------
+// The team hides a session from the dashboard, the statistics and the Feedback page (a test run, a pilot under other
+// limits, a run that broke the protocol) by hand on its page, and can bring it back the same way: a decision per
+// session, not a statistical rule. Nothing is deleted: the session keeps its events, its page and its row in every
+// export, with `hidden` and `hiddenNote` (2026-11-24).
+
+const HIDDEN = "docendo:hidden:v1";
+export type Hidden = { at: string; note: string };
+
+async function readHiddenFile(): Promise<Record<string, Hidden>> {
+  try {
+    return JSON.parse(await readFile(join(DATA, "hidden.json"), "utf8")) as Record<string, Hidden>;
+  } catch {
+    return {};
+  }
+}
+
+/** Every hidden session: its sid, when it was hidden and why. */
+export async function listHidden(): Promise<Record<string, Hidden>> {
+  const raw = redis ? hashOf(await redis.hgetall(HIDDEN)) : Object.fromEntries(Object.entries(await readHiddenFile()).map(([k, v]) => [k, JSON.stringify(v)]));
+  const out: Record<string, Hidden> = {};
+  for (const [sid, v] of Object.entries(raw)) {
+    try {
+      const h = JSON.parse(v) as Partial<Hidden>;
+      out[sid] = { at: typeof h.at === "string" ? h.at : "", note: typeof h.note === "string" ? h.note : "" };
+    } catch {
+      out[sid] = { at: "", note: "" };
+    }
+  }
+  return out;
+}
+
+/** Hide a session from the results (with a note on why), or bring it back. */
+export async function setHidden(sid: string, hidden: boolean, note = "") {
+  const value: Hidden = { at: new Date().toISOString(), note: note.trim().slice(0, 300) };
+  if (redis) {
+    if (hidden) await redis.hset(HIDDEN, { [sid]: JSON.stringify(value) });
+    else await redis.hdel(HIDDEN, sid);
+    return;
+  }
+  const d = await readHiddenFile();
+  if (hidden) d[sid] = value;
+  else delete d[sid];
+  await mkdir(DATA, { recursive: true });
+  await writeFile(join(DATA, "hidden.json"), JSON.stringify(d, null, 2));
 }

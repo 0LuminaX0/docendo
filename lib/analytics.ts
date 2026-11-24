@@ -107,6 +107,17 @@ function browserStarts(sessions: Record<string, unknown>[]) {
   }
 }
 
+/**
+ * Mark the sessions the team hid from the results (the admin panel's session page; lib/server/admindata.ts: listHidden):
+ * `hidden` true or false, `hiddenNote` (the reason given) and `hiddenAt`. Shared by the admin panel and `pnpm events export`.
+ */
+export function markHidden<T extends Record<string, unknown>>(sessions: T[], hidden: Record<string, { note?: string; at?: string }>) {
+  return sessions.map((s) => {
+    const h = hidden[String(s.sid)];
+    return { ...s, hidden: !!h, hiddenNote: h?.note || null, hiddenAt: h?.at || null };
+  });
+}
+
 export function tables(events: Ev[]) {
   events.sort((a, b) => a.at.localeCompare(b.at) || Number(a.seq ?? 0) - Number(b.seq ?? 0));
   const bySid = new Map<string, Ev[]>();
