@@ -58,7 +58,7 @@ describe("codes made in the admin panel", () => {
   });
 });
 
-import { blockCondition, formatNumber, isShared, newNumber, readNumber } from "../lib/codes";
+import { ACTIVE_HOURS, balanceCondition, formatNumber, isActive, isShared, newNumber, readNumber } from "../lib/codes";
 
 describe("a participant code for everyone (2026-11-17)", () => {
   it("is any participant or trial code with more than one use", () => {
@@ -68,33 +68,30 @@ describe("a participant code for everyone (2026-11-17)", () => {
     expect(isShared({ team: true, maxUses: null })).toBe(false);
   });
 
-  it("assigns its uses in permuted blocks of 4: two per condition in every block", () => {
-    const seq = Array.from({ length: 400 }, (_, i) => blockCondition(SECRET, "cK7QMX2RP", i + 1));
-    for (let b = 0; b < 400; b += 4) expect(seq.slice(b, b + 4).filter((x) => x === "direct")).toHaveLength(2);
-    // at any moment the conditions differ by at most 2
-    let d = 0;
-    for (const c of seq) {
-      d += c === "direct" ? 1 : -1;
-      expect(Math.abs(d)).toBeLessThanOrEqual(2);
-    }
-    // the blocks vary: every one of the six orders turns up, and each about equally often
-    const orders = new Map<string, number>();
-    for (let b = 0; b < 400; b += 4) orders.set(seq.slice(b, b + 4).join(), (orders.get(seq.slice(b, b + 4).join()) ?? 0) + 1);
-    expect(orders.size).toBe(6);
-    for (const n of orders.values()) expect(n).toBeGreaterThan(5);
+  it("gives each start the condition with fewer active participants; a tie at random", () => {
+    expect(balanceCondition({ direct: 3, recursive: 5 })).toBe("direct");
+    expect(balanceCondition({ direct: 6, recursive: 4 })).toBe("recursive");
+    expect(balanceCondition({ direct: 2, recursive: 2 }, () => 0)).toBe("direct");
+    expect(balanceCondition({ direct: 2, recursive: 2 }, () => 1)).toBe("recursive");
+    const ties = Array.from({ length: 400 }, () => balanceCondition({ direct: 0, recursive: 0 }));
+    expect(ties.filter((c) => c === "direct").length).toBeGreaterThan(150);
+    expect(ties.filter((c) => c === "direct").length).toBeLessThan(250);
   });
 
-  it("is the same for the same use (no state needed) and can't be foreseen without the secret", () => {
-    const a = Array.from({ length: 40 }, (_, i) => blockCondition(SECRET, "cK7QMX2RP", i + 1));
-    expect(Array.from({ length: 40 }, (_, i) => blockCondition(SECRET, "cK7QMX2RP", i + 1))).toEqual(a);
-    expect(Array.from({ length: 40 }, (_, i) => blockCondition("another-secret-0123456789", "cK7QMX2RP", i + 1))).not.toEqual(a);
+  it("counts a run while in progress or once it finished the final test, never when hidden", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
+    expect(isActive({ startedAt: ago(0.5) }, false, now)).toBe(true);
+    expect(isActive({ startedAt: ago(ACTIVE_HOURS + 0.1) }, false, now)).toBe(false); // given up
+    expect(isActive({ startedAt: ago(30), testAt: ago(29) }, false, now)).toBe(true);
+    expect(isActive({ startedAt: ago(30), testAt: ago(29) }, true, now)).toBe(false);
   });
 
-  it("conditionFor: blocks for a code with more uses, the batch's draw for a one-use code, fixed codes fixed", () => {
+  it("conditionFor: the balance for a code with more uses, the batch's draw for a one-use code, fixed codes fixed", () => {
     const shared = { id: "cK7QMX2RP", condition: "random" as const, draw: "direct" as const, maxUses: null };
-    expect([1, 2, 3, 4, 5, 6, 7, 8].map((u) => conditionFor(shared, u, SECRET))).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((u) => blockCondition(SECRET, shared.id, u)));
-    expect(conditionFor({ ...shared, maxUses: 1, draw: "recursive" }, 1, SECRET)).toBe("recursive");
-    expect(conditionFor({ ...shared, condition: "direct" }, 3, SECRET)).toBe("direct");
+    expect(conditionFor(shared, 9, { direct: 5, recursive: 4 })).toBe("recursive");
+    expect(conditionFor({ ...shared, maxUses: 1, draw: "recursive" }, 1, { direct: 5, recursive: 0 })).toBe("recursive");
+    expect(conditionFor({ ...shared, condition: "direct" }, 3, { direct: 9, recursive: 0 })).toBe("direct");
   });
 
   it("gives participant numbers of eight digits, read back however they are typed", () => {
@@ -134,5 +131,39 @@ describe("second starts from one browser (the participant number cookie)", () =>
     expect([by("e").firstNumber, by("e").startNo, by("e").browserStarts]).toEqual(["99999999", 2, 2]);
     expect(by("f").startNo).toBeNull();
     expect(by("b").priorFrom).toBe("cookie");
+  });
+});
+
+import { tally, type Participant } from "../lib/server/participants";
+
+describe("balancing a code for everyone over the runs that count (2026-12-01)", () => {
+  const now = Date.parse("2026-12-01T12:00:00Z");
+  const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
+  const run = (pid: string, cond: "direct" | "recursive", extra: Partial<Participant> = {}): Participant => ({ pid, cond, form: "A", topic: "bandits", startedAt: ago(48), testAt: ago(47), ...extra });
+
+  it("leaves out runs given up, hidden (by person or by session), trial runs and other topics", () => {
+    const all = [
+      run("1", "direct"),
+      run("2", "direct"),
+      run("3", "direct", { testAt: undefined }), // given up two days ago
+      run("4", "direct", { sid: "s4" }), // hidden by its session
+      run("5", "direct"), // hidden by its person
+      run("6", "recursive"),
+      run("7", "recursive", { startedAt: ago(0.5), testAt: undefined }), // in progress
+      run("8", "recursive", { trial: true }),
+      run("9", "recursive", { topic: "other" }),
+      run("10", "recursive", { topic: undefined }), // an older record: the default topic
+    ];
+    const hidden = { s4: {}, s5: { pid: "5" }, s99: { pid: "99" } };
+    expect(tally(all, hidden, false, "bandits", "bandits", now)).toEqual({ direct: 2, recursive: 3 });
+    expect(tally(all, hidden, true, "bandits", "bandits", now)).toEqual({ direct: 0, recursive: 1 });
+  });
+
+  it("makes up a gap: after a run given up or hidden, the next starts refill that condition", () => {
+    const all = [run("1", "direct"), run("2", "recursive"), run("3", "direct"), run("4", "recursive", { testAt: undefined })];
+    const t = tally(all, { s1: { pid: "1" } }, false, "bandits", "bandits", now);
+    expect(t).toEqual({ direct: 1, recursive: 1 });
+    // two direct and one recursive given up or hidden: the next start goes to recursive while it lags
+    expect(balanceCondition(tally([...all, run("5", "direct")], {}, false, "bandits", "bandits", now))).toBe("recursive");
   });
 });

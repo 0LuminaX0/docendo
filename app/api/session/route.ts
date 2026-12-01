@@ -1,14 +1,14 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { ConfigError, config, sessionSecret } from "@/lib/server/env";
+import { ConfigError, config } from "@/lib/server/env";
 import { clientIp, fail, ok, readBody, sameOrigin } from "@/lib/server/http";
 import { limit } from "@/lib/server/limit";
 import { codeMatches, issueToken, verifyToken, type Entry } from "@/lib/server/token";
 import { deviceOf, record } from "@/lib/server/events";
-import { formatNumber, isShared, readCode, readNumber, type Condition } from "@/lib/codes";
+import { formatNumber, isShared, readCode, readNumber, type Condition, type Tally } from "@/lib/codes";
 import { conditionFor, findCode, useCode } from "@/lib/server/admindata";
 import { DEFAULT_TOPIC, otherForm, packFor } from "@/lib/server/content";
-import { followUpOpens, freshNumber, getParticipant, nextAssignment, putParticipant, type Participant } from "@/lib/server/participants";
+import { activeCounts, followUpOpens, freshNumber, getParticipant, nextAssignment, putParticipant, type Participant } from "@/lib/server/participants";
 import { getSettings } from "@/lib/server/settings";
 import type { Settings } from "@/lib/settings";
 import { flowOf } from "@/lib/flow";
@@ -105,6 +105,7 @@ export async function POST(req: NextRequest) {
   let pilot: boolean | null = null;
   if (stored && !stored.active) return fail(401, "That access code is no longer active.");
   let code: { id: string; label: string; use: number } | null = null;
+  let balance: Tally | null = null; // a random code for everyone: active participants per condition before this start
   // a code that names one person (a one-use code, or a participant code) keeps a record, for the delayed test; a shared
   // participant code gives each person a number of their own, with its record (below)
   const shared = !!stored && isShared(stored);
@@ -118,10 +119,12 @@ export async function POST(req: NextRequest) {
     const use = await useCode(stored);
     if (stored.maxUses && use > stored.maxUses) return fail(401, "That access code has already been used.");
     code = { id: stored.id, label: stored.label, use };
-    // a shared code: a new participant number for this person, the session's pid; random conditions in permuted
-    // blocks of 4 over the code's uses, so every 4 starts split 2 and 2
+    // a shared code: a new participant number for this person, the session's pid; a random one gives the condition with
+    // fewer active participants (finished the final test or still in progress, not hidden; 2026-12-01), so runs given
+    // up or hidden are made up for
     if (shared) person = await freshNumber();
-    who = { cond: conditionFor(stored, use, sessionSecret()), entry: stored.team ? "team" : stored.trial ? "trial" : "participant", pid: person ?? stored.id };
+    if (shared && stored.condition === "random") balance = await activeCounts(!!stored.trial, known?.topic ?? st.settings.topic, DEFAULT_TOPIC);
+    who = { cond: conditionFor(stored, use, balance ?? undefined), entry: stored.team ? "team" : stored.trial ? "trial" : "participant", pid: person ?? stored.id };
   } else if (participant) who = { cond: participant.condition, entry: "participant", pid: participant.id };
   else if (config.pilotCode && codeMatches(given, config.pilotCode)) (who = { cond: "direct", entry: "team", pid: body.data.pid ?? null }), (debug = true), (pilot = true);
   else if (config.accessCode && codeMatches(given, config.accessCode)) (who = { cond: "direct", entry: "team", pid: body.data.pid ?? null }), (debug = true), (pilot = config.accessAsPilot);
@@ -152,8 +155,8 @@ export async function POST(req: NextRequest) {
     const soft = pilot ?? undefined;
     // a participant code for everyone: the number this browser had before, if any (logged below)
     const prior = shared ? await priorOf(req, body.data.prior) : null;
-    if (person && !known) await putParticipant({ pid: person, cond: who.cond, form, topic: pack.slug, ...(shared ? { code: stored!.id } : {}), ...(who.entry === "trial" ? { trial: true } : {}), ...(both ? { both: true } : {}), ...(pre ? { pre } : {}), startedAt: new Date().toISOString() });
     const { token, sid, expiresAt } = issueToken({ ...who, form, phase: "main", topic: pack.slug, ...(both ? { both: true } : {}), ...(pre ? { pre } : {}), preBoth, ...(soft !== undefined ? { soft } : {}) }, st.settings.sessionDays);
+    if (person && !known) await putParticipant({ pid: person, sid, cond: who.cond, form, topic: pack.slug, ...(shared ? { code: stored!.id } : {}), ...(who.entry === "trial" ? { trial: true } : {}), ...(both ? { both: true } : {}), ...(pre ? { pre } : {}), startedAt: new Date().toISOString() });
     record({
       t: "session_start",
       sid,
@@ -168,6 +171,7 @@ export async function POST(req: NextRequest) {
       settings: st.version, // the study settings this session started under (admin panel, Settings)
       entry: who.entry, // participant (own code), trial (a dry run's code), team (shared or team code) or open
       code, // a code made in the admin panel: its id, label and which use this is (never the code itself)
+      ...(balance ? { balance } : {}), // a random code for everyone: active participants per condition the choice was made on
       // a shared code: the participant number this browser had before, if any (the same person starting again, or
       // someone else on the same computer), and where it came from (the cookie, the page's storage, or both); the pid is
       // this session's own number

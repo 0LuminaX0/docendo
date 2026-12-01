@@ -46,6 +46,7 @@ export async function loadEvents(): Promise<Ev[]> {
 /** The research tables, each session marked `hidden` (with `hiddenNote`) when the team took it out of the results. */
 export async function loadTables() {
   const [events, hidden] = await Promise.all([loadEvents(), listHidden()]);
+  await linkHidden(events, hidden);
   const t = tables(events.map((e) => ({ ...e })));
   return { events, ...t, sessions: markHidden(t.sessions, hidden) };
 }
@@ -53,8 +54,8 @@ export async function loadTables() {
 // ---------- access codes made in the admin panel ----------
 // A code has a condition (direct, recursive, or random), may turn on the team's test shortcuts, and may be limited to
 // a number of uses. Random: a one-use code takes the condition drawn for it in its batch (balanced blocks of 4); a
-// shared code (more uses, not a team code: one code for everyone, 2026-11-17) assigns each start in permuted blocks of
-// 4 over its uses (lib/codes.ts: conditionFor). Sessions log the code's id, not the code.
+// shared code (more uses, not a team code: one code for everyone, 2026-11-17) gives each start the condition with fewer
+// active participants (lib/codes.ts: conditionFor, balanceCondition; 2026-12-01, before: permuted blocks of 4 over its uses). Sessions log the code's id, not the code.
 
 export type CodeCondition = "direct" | "recursive" | "random";
 export type StoredCode = {
@@ -202,13 +203,34 @@ export async function deleteCode(code: string): Promise<boolean> {
 // export, with `hidden` and `hiddenNote` (2026-11-24).
 
 const HIDDEN = "docendo:hidden:v1";
-export type Hidden = { at: string; note: string };
+// `pid`: the person whose first session it is (2026-12-01), so a hidden run stops counting when a code for everyone
+// balances its conditions (lib/server/participants.ts: activeCounts); none for a follow-up session or a team session
+export type Hidden = { at: string; note: string; pid?: string };
 
 async function readHiddenFile(): Promise<Record<string, Hidden>> {
   try {
     return JSON.parse(await readFile(join(DATA, "hidden.json"), "utf8")) as Record<string, Hidden>;
   } catch {
     return {};
+  }
+}
+
+/** Sessions hidden before 2026-12-01 have no `pid`: add it from the log, so they stop counting in the balance too. */
+async function linkHidden(events: Ev[], hidden: Record<string, Hidden>) {
+  const missing = Object.entries(hidden).filter(([, h]) => !h.pid);
+  if (!missing.length) return;
+  const starts = new Map(events.filter((e) => e.t === "session_start").map((e) => [e.sid, e]));
+  for (const [sid, h] of missing) {
+    const pid = startPid(starts.get(sid));
+    if (!pid) continue;
+    h.pid = pid;
+    if (redis) await redis.hset(HIDDEN, { [sid]: JSON.stringify(h) });
+    else {
+      const d = await readHiddenFile();
+      if (!d[sid]) continue;
+      d[sid] = h;
+      await writeFile(join(DATA, "hidden.json"), JSON.stringify(d, null, 2));
+    }
   }
 }
 
@@ -219,7 +241,7 @@ export async function listHidden(): Promise<Record<string, Hidden>> {
   for (const [sid, v] of Object.entries(raw)) {
     try {
       const h = JSON.parse(v) as Partial<Hidden>;
-      out[sid] = { at: typeof h.at === "string" ? h.at : "", note: typeof h.note === "string" ? h.note : "" };
+      out[sid] = { at: typeof h.at === "string" ? h.at : "", note: typeof h.note === "string" ? h.note : "", ...(typeof h.pid === "string" ? { pid: h.pid } : {}) };
     } catch {
       out[sid] = { at: "", note: "" };
     }
@@ -227,9 +249,17 @@ export async function listHidden(): Promise<Record<string, Hidden>> {
   return out;
 }
 
+/** The person a session's hide counts against when balancing conditions: a participant's or trial run's first session. */
+export const hiddenPid = (events: Ev[], sid: string) => startPid(events.find((e) => e.sid === sid && e.t === "session_start"));
+
+function startPid(start: Ev | undefined): string | undefined {
+  if (!start || start.phase === "delayed" || (start.entry !== "participant" && start.entry !== "trial")) return undefined;
+  return typeof start.pid === "string" ? start.pid : undefined;
+}
+
 /** Hide a session from the results (with a note on why), or bring it back. */
-export async function setHidden(sid: string, hidden: boolean, note = "") {
-  const value: Hidden = { at: new Date().toISOString(), note: note.trim().slice(0, 300) };
+export async function setHidden(sid: string, hidden: boolean, note = "", pid?: string) {
+  const value: Hidden = { at: new Date().toISOString(), note: note.trim().slice(0, 300), ...(pid ? { pid } : {}) };
   if (redis) {
     if (hidden) await redis.hset(HIDDEN, { [sid]: JSON.stringify(value) });
     else await redis.hdel(HIDDEN, sid);

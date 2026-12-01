@@ -3,9 +3,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Redis } from "@upstash/redis";
 import { config } from "./env";
-import { newNumber, type Condition } from "../codes";
+import { isActive, newNumber, type Condition, type Tally } from "../codes";
 import type { Form } from "./content";
-import { hashOf } from "./admindata";
+import { hashOf, listHidden } from "./admindata";
 
 // What the server keeps per participant, for the delayed test: the condition, which test form they took first, and
 // when each test was taken. For codes that name one person (a one-use code from the admin panel, or a participant
@@ -22,6 +22,7 @@ export type Participant = {
   trial?: boolean; // a dry run's code: the delayed test works the same, counted with the tests
   code?: string; // a shared code's id: the pid is a participant number the person got with it
   topic?: string; // the topic pack of the first session (older records: the default topic); the delayed test keeps it
+  sid?: string; // the first session's id (2026-12-01; older records: none), to match a session hidden from the results
   startedAt: string;
   testAt?: string; // the final test was graded (the delayed test opens some days later)
   opensAt?: string; // set in the admin panel: the follow-up is open from this moment (earlier than the schedule)
@@ -74,6 +75,26 @@ export async function listParticipants(): Promise<Participant[]> {
   });
   else all = Object.values((await readData()).participants);
   return all.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+}
+
+/**
+ * Active participants per condition, for balancing a code for everyone (lib/codes.ts: balanceCondition): every record
+ * of the same kind (participants, or trial runs) and topic that finished the final test or is still in progress, and
+ * whose first session the team hasn't hidden from the results. Across codes, so a new code carries on the balance.
+ */
+export async function activeCounts(trial: boolean, topic: string, defaultTopic: string): Promise<Tally> {
+  const [all, hidden] = await Promise.all([listParticipants(), listHidden()]);
+  return tally(all, hidden, trial, topic, defaultTopic, Date.now());
+}
+
+export function tally(all: Participant[], hidden: Record<string, { pid?: string }>, trial: boolean, topic: string, defaultTopic: string, now: number): Tally {
+  const out: Tally = { direct: 0, recursive: 0 };
+  const hiddenPids = new Set(Object.values(hidden).flatMap((h) => (h.pid ? [h.pid] : [])));
+  for (const p of all) {
+    if (!!p.trial !== trial || (p.topic ?? defaultTopic) !== topic) continue;
+    if (isActive(p, hiddenPids.has(p.pid) || (!!p.sid && !!hidden[p.sid]), now)) out[p.cond]++;
+  }
+  return out;
 }
 
 /** When a person's follow-up opens: the admin panel's early opening, else the schedule (null: no final test yet). */
