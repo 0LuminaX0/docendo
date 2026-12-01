@@ -88,37 +88,42 @@ export const isShared = (c: { team: boolean; maxUses: number | null }) => !c.tea
 
 /**
  * The condition for this use: fixed, or for "random" on a one-use code the condition drawn when the batch was made
- * (balanced blocks of 4 within the batch, like the HMAC codes), and on a code with more uses permuted blocks of 4
- * over its uses (`blockCondition`). `secret` is the server's (SESSION_SECRET); without it (older callers) a code
- * with more uses alternates from its draw.
+ * (balanced blocks of 4 within the batch, like the HMAC codes), and on a code with more uses the condition with fewer
+ * active participants (`counts`, `balanceCondition`; 2026-12-01). Without counts (older callers) a code with more uses
+ * alternates from its draw.
  */
-export function conditionFor(c: PanelCode, use: number, secret?: string): Condition {
+export function conditionFor(c: PanelCode, use: number, counts?: Tally): Condition {
   if (c.condition !== "random") return c.condition;
   const first = c.draw ?? (c.id.charCodeAt(c.id.length - 1) % 2 ? "recursive" : "direct");
   if (c.maxUses === 1) return first;
-  if (secret) return blockCondition(secret, c.id, use);
+  if (counts) return balanceCondition(counts);
   return use % 2 === 1 ? first : first === "direct" ? "recursive" : "direct";
 }
 
-// the six orders of two direct and two recursive
-const ORDERS: Condition[][] = [
-  ["direct", "direct", "recursive", "recursive"],
-  ["direct", "recursive", "direct", "recursive"],
-  ["direct", "recursive", "recursive", "direct"],
-  ["recursive", "direct", "direct", "recursive"],
-  ["recursive", "direct", "recursive", "direct"],
-  ["recursive", "recursive", "direct", "direct"],
-];
+// ---------- balancing a code for everyone over the runs that count (2026-12-01) ----------
+// Until 2026-12-01 a shared code assigned its uses in permuted blocks of 4, so the starts split evenly, but runs given
+// up part-way or hidden from the results by the team (a test, a broken protocol) still took their place, and the gap
+// they left stayed. Now each start goes to the condition with fewer active participants: those who finished the final
+// test, or are still within `ACTIVE_HOURS` of their start (in progress: a lab room starting together must not all go
+// to one condition), not hidden. A run given up stops counting once its window is over, so the next start refills it.
+// Ties are drawn at random. The counts the decision used are logged on session_start (`balance`).
 
-/**
- * Permuted-block randomisation for a shared code: its uses go in blocks of 4, each block one of the six orders of
- * two direct and two recursive, chosen by an HMAC of the code's id and the block's number under the server's secret.
- * So every 4 starts split 2 and 2 (at any moment the two conditions differ by at most 2), the next condition can't be
- * foreseen without the secret, and nothing needs storing beyond the code's use count (an atomic counter).
- */
-export function blockCondition(secret: string, id: string, use: number): Condition {
-  const k = Math.floor((use - 1) / 4);
-  return ORDERS[mac(secret, `block:${id}:${k}`).readUInt32BE(0) % ORDERS.length]![(use - 1) % 4]!;
+export type Tally = { direct: number; recursive: number };
+
+/** How long a start counts while it hasn't reached the final test (a session takes about 70 minutes). */
+export const ACTIVE_HOURS = 3;
+
+/** The condition with fewer active participants; a tie drawn at random. */
+export function balanceCondition(t: Tally, draw: () => number = () => randomInt(2)): Condition {
+  if (t.direct !== t.recursive) return t.direct < t.recursive ? "direct" : "recursive";
+  return draw() ? "recursive" : "direct";
+}
+
+/** A run counts unless hidden; once past its window without a final test it was given up. */
+export function isActive(r: { startedAt: string; testAt?: string }, hidden: boolean, now: number): boolean {
+  if (hidden) return false;
+  if (r.testAt) return true;
+  return now - Date.parse(r.startedAt) < ACTIVE_HOURS * 3_600_000;
 }
 
 // ---------- participant numbers (sessions started with a shared code) ----------

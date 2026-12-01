@@ -79,7 +79,7 @@ export function packSummary(pack: Pack, s: Settings) {
       ["Kai wraps up", `${s.timing.soft ? "" : `at the teaching time limit (${s.teach.minutes} min, set above), or `}after ${CONFIG.maxTurns} learner messages (engine/tutor/policy.ts)`],
       ["Practice problems", `${plural(pack.practice.length, "problem")}, the same in both conditions (topics/${pack.slug}/practice.json)`],
       ["Final test", `${testText} (topics/${pack.slug}/exercises.json)`],
-      ["Conditions", `from the access code, balanced in blocks of 4${forms.length > 1 && !pack.finalForm ? (both ? "; the test form taken first alternates within each condition" : "; test forms alternate within each condition") : ""}`],
+      ["Conditions", `from the access code; a random code for everyone balances the active runs (finished or in progress, not hidden)${forms.length > 1 && !pack.finalForm ? (both ? "; the test form taken first alternates within each condition" : "; test forms alternate within each condition") : ""}`],
       ["Consent", "the wording on the welcome page, versioned in app/api/session/route.ts"],
     ] as [string, string][],
   };

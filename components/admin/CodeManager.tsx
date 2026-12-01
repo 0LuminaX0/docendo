@@ -83,7 +83,7 @@ export default function CodeManager({ initial }: { initial: Code[] }) {
           Participant: the study. Trial run: exactly a participant&apos;s session, counted with the tests (to try the study yourself). Team: the test shortcuts and the &quot;You solve / Kai solves&quot; switch.
         </p>
         <p className="note">
-          <b>One code for everyone:</b> make 1 participant code, Random, with no limit on uses (leave the field empty). It gets 8 characters instead of 6. Each person who starts with it gets a participant number of their own (shown at the end, kept in their browser, and the session&apos;s id in the log), and its uses are assigned in shuffled blocks of 4, two per condition, so the conditions never differ by more than two.
+          <b>One code for everyone:</b> make 1 participant code, Random, with no limit on uses (leave the field empty). It gets 8 characters instead of 6. Each person who starts with it gets a participant number of their own (shown at the end, kept in their browser, and the session&apos;s id in the log), and each start goes to the condition with fewer active participants (finished the final test, or started in the last 3 hours; sessions hidden from the results don&apos;t count), so runs given up or hidden are made up for. Ties are drawn at random.
         </p>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
@@ -125,7 +125,7 @@ export default function CodeManager({ initial }: { initial: Code[] }) {
                     c.uses
                   )}
                   {c.maxUses ? ` of ${c.maxUses}` : ""}
-                  {c.condition === "random" && (c.maxUses === 1 ? c.draw && <span className="note"> (first: {c.draw})</span> : <span className="note"> (blocks of 4)</span>)}
+                  {c.condition === "random" && (c.maxUses === 1 ? c.draw && <span className="note"> (first: {c.draw})</span> : <span className="note"> (balanced on active runs)</span>)}
                 </td>
                 <td>
                   <button type="button" className="linkish" disabled={busy} onClick={() => void run({ action: "update", code: c.code, active: !c.active })}>
