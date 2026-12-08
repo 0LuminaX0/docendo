@@ -477,9 +477,9 @@ export function tables(events: Ev[]) {
 const SURVEY_META = new Set(["v", "t", "sid", "at", "clientAt", "path", "seq", "skipped"]);
 
 /** A short, stable key for one answer (session and item), that tells nothing about the session. */
-const refOf = (sid: string, id: string) => `${seedOf(`${sid}:${id}`).toString(36)}${seedOf(`${id}:${sid}`).toString(36)}`.slice(0, 12);
+export const refOf = (sid: string, id: string) => `${seedOf(`${sid}:${id}`).toString(36)}${seedOf(`${id}:${sid}`).toString(36)}`.slice(0, 12);
 /** A test answer as letters: 2 → "C", [1, 3] → "B D", "idk" → "I don't know". */
-const letters = (a: unknown) => (a === "idk" ? "I don't know" : Array.isArray(a) ? a.map((k) => "ABCDEF"[Number(k)] ?? "?").join(" ") : typeof a === "number" ? ("ABCDEF"[a] ?? "?") : a === null || a === undefined ? "" : String(a));
+export const letters = (a: unknown) => (a === "idk" ? "I don't know" : Array.isArray(a) ? a.map((k) => "ABCDEF"[Number(k)] ?? "?").join(" ") : typeof a === "number" ? ("ABCDEF"[a] ?? "?") : a === null || a === undefined ? "" : String(a));
 
 // ---------- the admin dashboard's summary ----------
 

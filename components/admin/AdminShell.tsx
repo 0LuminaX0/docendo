@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpenText, CalendarClock, Database, Download, HeartPulse, KeyRound, LayoutDashboard, LogOut, MessageSquareQuote, Radio, Users, Workflow } from "lucide-react";
+import { BookOpenText, CalendarClock, ClipboardCheck, Database, Download, HeartPulse, KeyRound, LayoutDashboard, LogOut, MessageSquareQuote, Radio, Users, Workflow } from "lucide-react";
 
 // the sections in three groups: the data coming in, how the study is set up, how the system runs
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
     ["/admin/live", "Live", Radio],
     ["/admin/sessions", "Sessions", Users],
     ["/admin/feedback", "Feedback", MessageSquareQuote],
+    ["/admin/coding", "Coding", ClipboardCheck],
   ]],
   ["Study", [
     ["/admin/settings", "Study setup", Workflow],

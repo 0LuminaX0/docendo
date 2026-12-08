@@ -6,3 +6,4 @@ jupyterlab
 nbformat
 nbconvert
 ipykernel
+krippendorff
