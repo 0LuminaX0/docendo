@@ -18,3 +18,7 @@ data/
 # the pilot runs: committed by hand (git add -f) with the names replaced by initials, 2026-11-13; new runs stay
 # ignored until their names are replaced
 /Pilot results/
+
+# analysis environment (uv venv analysis/.venv && uv pip install -r analysis/requirements.txt)
+analysis/.venv/
+.ipynb_checkpoints/
