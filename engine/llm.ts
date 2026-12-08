@@ -31,6 +31,10 @@ export const MODELS = {
   // fallback). Told the topic, every cheap model made up bandit sentences from silence or pulled mishearings towards
   // the topic (a claim the judge could credit); without it, mishearings are plain gibberish. Silence is never sent.
   transcribe: process.env.DOCENDO_MODEL_TRANSCRIBE ?? "google/gemini-3.1-flash-lite",
+  // the AI rater on the admin panel's Coding page (2026-12-08): codes learners' written answers against a codebook, its
+  // agreement with the team's codes checked on a held-out half before it may code the rest. A stronger model than the
+  // judge's: a few hundred answers, so quality matters more than speed or price (about half a cent an answer).
+  coder: process.env.DOCENDO_MODEL_CODER ?? "anthropic/claude-sonnet-5.5",
 } as const;
 
 const TIMEOUT_MS = Number(process.env.DOCENDO_LLM_TIMEOUT_MS ?? 25_000);

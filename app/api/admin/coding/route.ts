@@ -1,0 +1,57 @@
+import type { NextRequest } from "next/server";
+import { z } from "zod";
+import { adminFromRequest } from "@/lib/server/admin";
+import { fail, ok, readBody, sameOrigin } from "@/lib/server/http";
+import { limit } from "@/lib/server/limit";
+import { record } from "@/lib/server/events";
+import { saveCode, saveSettled, viewOfTask } from "@/lib/server/coding";
+import { AI, coderKey, gate, humanNeed, taskOf } from "@/lib/coding";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const Body = z.object({
+  task: z.enum(["reasons", "survey", "writing"]),
+  unit: z.string().regex(/^[a-z0-9]{1,16}$/),
+  coder: z.string().trim().min(1).max(40),
+  values: z.record(z.string().max(20), z.string().max(20)),
+  settle: z.boolean().optional(),
+  note: z.string().max(300).optional(),
+});
+
+/**
+ * Save one colleague's code for a unit, or the team's settled code where two colleagues disagreed. A colleague may
+ * change their own code; a unit that needs no more human codes takes none (lib/coding.ts: humanNeed).
+ */
+export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return fail(403, "Requests from other sites are not allowed.");
+  if (!adminFromRequest(req)) return fail(401, "Sign in to the admin panel first.");
+  const r = await limit("admin:coding", 600, 60);
+  if (!r.ok) return fail(429, "Too many saves in a short time.");
+  const body = Body.safeParse(await readBody(req, 4_000));
+  if (!body.success) return fail(400, "Bad request.");
+  const { task: taskId, unit, values, settle, note } = body.data;
+  const coder = coderKey(body.data.coder);
+  if (!coder || coder === "=" || coder === AI) return fail(400, "Give your own name (not “AI”).");
+  const task = taskOf(taskId)!;
+  const v = await viewOfTask(task);
+  const u = v.units.find((x) => x.id === unit);
+  if (!u) return fail(404, "This answer is no longer in the coding (its session may have been hidden).");
+
+  // every field the unit has, each with one of its codes (settling: only the fields still open)
+  const need = settle ? u.fields.filter((f) => u.open.includes(f.id)) : u.fields;
+  for (const f of need) if (!f.codes.some((c) => c.value === values[f.id])) return fail(400, `Choose a code for “${f.label}”.`);
+  const clean = Object.fromEntries(need.map((f) => [f.id, values[f.id]!]));
+
+  if (settle) {
+    if (!u.open.length) return fail(409, "Nothing to settle here: the two codes agree, or it is settled already.");
+    await saveSettled(task.id, unit, coder, { ...(u.settled?.values ?? {}), ...clean }, (note ?? "").trim());
+    record({ t: "admin_coding_settled", sid: "admin", task: task.id, unit, by: coder, values: clean });
+    return ok({ saved: true });
+  }
+  const mine = u.human.some((c) => c.coder === coder);
+  if (!mine && humanNeed(u, v.cfg, gate(task, v.units, v.cfg).open) === 0) return fail(409, "This answer needs no more codes.");
+  await saveCode(task.id, unit, coder, clean);
+  record({ t: "admin_coding", sid: "admin", task: task.id, unit, coder, values: clean, changed: mine, cal: u.cal });
+  return ok({ saved: true });
+}
