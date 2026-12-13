@@ -23,3 +23,8 @@ data/
 analysis/.venv/
 .ipynb_checkpoints/
 __pycache__/
+
+# LaTeX build files of the analysis report
+/report/analysis/*
+!/report/analysis/*.tex
+!/report/analysis/*.png
