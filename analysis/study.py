@@ -1,7 +1,7 @@
 """The study's data and the statistics both notebooks use: one row per learner, no words, no printing of session ids.
 
     import study as st
-    st.full   the 17 learners who finished the main study      st.a   the 16 the team analyses (one low scorer left out)
+    st.full   the 17 learners who finished the main study      st.a   the 16 the team analyses (one outlier left out)
 """
 from __future__ import annotations
 

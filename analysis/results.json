@@ -158,164 +158,6 @@
     "Mann-Whitney p": 0.081757,
     "d": 0.83666
    }
-  },
-  "17": {
-   "pre": {
-    "direct": "2.38 (1.51)",
-    "recursive": "2.44 (1.59)",
-    "skew direct": 0.658181,
-    "skew recursive": 0.206084,
-    "Shapiro p direct": 0.155604,
-    "Shapiro p recursive": 0.389439,
-    "Levene p": 0.979392,
-    "Student p": 0.927816,
-    "Welch p": 0.927577,
-    "Mann-Whitney p": 0.881574,
-    "d": 0.0447658
-   },
-   "post": {
-    "direct": "5.25 (1.04)",
-    "recursive": "5.56 (1.42)",
-    "skew direct": 0.309839,
-    "skew recursive": -1.90916,
-    "Shapiro p direct": 0.408177,
-    "Shapiro p recursive": 0.000460306,
-    "Levene p": 0.875963,
-    "Student p": 0.624306,
-    "Welch p": 0.61787,
-    "Mann-Whitney p": 0.2821,
-    "d": 0.242973
-   },
-   "teach": {
-    "direct": "4.88 (1.64)",
-    "recursive": "5.33 (1.32)",
-    "skew direct": 0.210184,
-    "skew recursive": -0.305441,
-    "Shapiro p direct": 0.220315,
-    "Shapiro p recursive": 0.544934,
-    "Levene p": 0.379071,
-    "Student p": 0.533637,
-    "Welch p": 0.540064,
-    "Mann-Whitney p": 0.555851,
-    "d": 0.309595
-   },
-   "learnerChars": {
-    "direct": "1219.25 (462.13)",
-    "recursive": "1872.22 (1012.53)",
-    "skew direct": -0.433964,
-    "skew recursive": 0.308625,
-    "Shapiro p direct": 0.145391,
-    "Shapiro p recursive": 0.205475,
-    "Levene p": 0.130911,
-    "Student p": 0.115377,
-    "Welch p": 0.108346,
-    "Mann-Whitney p": 0.138791,
-    "d": 0.812133
-   },
-   "meanWords": {
-    "direct": "54.77 (39.42)",
-    "recursive": "57.51 (28.79)",
-    "skew direct": 1.49301,
-    "skew recursive": 0.429798,
-    "Shapiro p direct": 0.0263333,
-    "Shapiro p recursive": 0.616957,
-    "Levene p": 0.87996,
-    "Student p": 0.871296,
-    "Welch p": 0.874094,
-    "Mann-Whitney p": 0.672974,
-    "d": 0.0800818
-   },
-   "meanComposeSec": {
-    "direct": "117.69 (97.57)",
-    "recursive": "54.03 (36.61)",
-    "skew direct": 0.796894,
-    "skew recursive": -0.402355,
-    "Shapiro p direct": 0.10888,
-    "Shapiro p recursive": 0.257945,
-    "Levene p": 0.0860967,
-    "Student p": 0.0881354,
-    "Welch p": 0.116932,
-    "Mann-Whitney p": 0.113945,
-    "d": -0.886308
-   },
-   "minTeach": {
-    "direct": "9.95 (2.73)",
-    "recursive": "10.07 (1.76)",
-    "skew direct": -0.865368,
-    "skew recursive": -0.574191,
-    "Shapiro p direct": 0.0588322,
-    "Shapiro p recursive": 0.230748,
-    "Levene p": 0.302655,
-    "Student p": 0.91433,
-    "Welch p": 0.916914,
-    "Mann-Whitney p": 0.672974,
-    "d": 0.0531625
-   },
-   "minPractice": {
-    "direct": "10.25 (3.07)",
-    "recursive": "11.86 (2.94)",
-    "skew direct": 0.525928,
-    "skew recursive": 0.239106,
-    "Shapiro p direct": 0.318964,
-    "Shapiro p recursive": 0.689955,
-    "Levene p": 0.985421,
-    "Student p": 0.286852,
-    "Welch p": 0.28859,
-    "Mann-Whitney p": 0.370383,
-    "d": 0.536607
-   },
-   "minTest": {
-    "direct": "17.08 (2.19)",
-    "recursive": "14.91 (2.99)",
-    "skew direct": -2.10767,
-    "skew recursive": -0.453349,
-    "Shapiro p direct": 1.82999e-05,
-    "Shapiro p recursive": 0.233879,
-    "Levene p": 0.18437,
-    "Student p": 0.112847,
-    "Welch p": 0.107375,
-    "Mann-Whitney p": 0.140115,
-    "d": -0.818336
-   },
-   "surveyResponsible": {
-    "direct": "2.62 (1.06)",
-    "recursive": "5.33 (1.50)",
-    "skew direct": 0.0359966,
-    "skew recursive": -1.07375,
-    "Shapiro p direct": 0.365688,
-    "Shapiro p recursive": 0.0556963,
-    "Levene p": 0.776446,
-    "Student p": 0.000707595,
-    "Welch p": 0.000651785,
-    "Mann-Whitney p": 0.00338784,
-    "d": 2.06209
-   },
-   "surveyEffort": {
-    "direct": "4.50 (1.20)",
-    "recursive": "5.56 (1.42)",
-    "skew direct": 0.0,
-    "skew recursive": -1.90916,
-    "Shapiro p direct": 0.273806,
-    "Shapiro p recursive": 0.000460306,
-    "Levene p": 0.516636,
-    "Student p": 0.121178,
-    "Welch p": 0.117527,
-    "Mann-Whitney p": 0.0591225,
-    "d": 0.798348
-   },
-   "surveyEnjoy": {
-    "direct": "5.00 (1.41)",
-    "recursive": "6.11 (0.93)",
-    "skew direct": -1.29588,
-    "skew recursive": -1.21265,
-    "Shapiro p direct": 0.0137394,
-    "Shapiro p recursive": 0.00711669,
-    "Levene p": 0.326993,
-    "Student p": 0.0717203,
-    "Welch p": 0.0834588,
-    "Mann-Whitney p": 0.0467885,
-    "d": 0.941554
-   }
   }
  },
  "transform": [
@@ -608,14 +450,6 @@
    "Welch p (ignores the limit)": 0.0704974,
    "stopped by the clock": "6 direct, 2 recursive",
    "Fisher p": 0.131935
-  },
-  {
-   "sample": "17",
-   "log-rank p": 0.0764306,
-   "Mann-Whitney p": 0.140115,
-   "Welch p (ignores the limit)": 0.107375,
-   "stopped by the clock": "6 direct, 3 recursive",
-   "Fisher p": 0.153435
   }
  ],
  "problem_sec_16": {
@@ -634,24 +468,6 @@
   "recursive, first answer wrong": [
    229.0,
    20
-  ]
- },
- "problem_sec_17": {
-  "direct, first answer right": [
-   123.0,
-   26
-  ],
-  "direct, first answer wrong": [
-   158.0,
-   6
-  ],
-  "recursive, first answer right": [
-   82.0,
-   15
-  ],
-  "recursive, first answer wrong": [
-   231.0,
-   21
   ]
  },
  "problem_time": [
@@ -675,51 +491,19 @@
    "first answer wrong": "1.88x (p = 0.003)",
    "both": "1.39x (p = 0.216)",
    "residuals, Shapiro p": 0.807014
-  },
-  {
-   "sample": "17",
-   "model": "condition",
-   "recursive": "1.13x (p = 0.336)",
-   "residuals, Shapiro p": 0.682955
-  },
-  {
-   "sample": "17",
-   "model": "condition + first answer wrong",
-   "recursive": "0.83x (p = 0.380)",
-   "first answer wrong": "2.19x (p = 0.000)",
-   "residuals, Shapiro p": 0.58165
-  },
-  {
-   "sample": "17",
-   "model": "with their interaction",
-   "recursive": "0.77x (p = 0.196)",
-   "first answer wrong": "1.92x (p = 0.001)",
-   "both": "1.25x (p = 0.284)",
-   "residuals, Shapiro p": 0.920948
   }
  ],
  "tests": {
   "16": {
+   "Binomial regression (bounded score)": 0.158029,
+   "Brunner-Munzel (ranks, unequal spreads)": 0.105996,
+   "Mann-Whitney U (ranks)": 0.10034,
+   "Ordinal regression (ordered score)": 0.083115,
+   "Permutation of the mean difference (every one)": 0.159285,
+   "Robust regression (Tukey), its own p": 0.0,
    "Student t (= ANOVA)": 0.0900535,
    "Welch t (unequal spreads)": 0.0972394,
-   "Mann-Whitney U (ranks)": 0.10034,
-   "Brunner-Munzel (ranks, unequal spreads)": 0.105996,
-   "Permutation of the mean difference (every one)": 0.159285,
-   "Yuen t on 20% trimmed means": 0.0935668,
-   "Binomial regression (bounded score)": 0.158029,
-   "Ordinal regression (ordered score)": 0.083115,
-   "Robust regression (Tukey), its own p": 0.0
-  },
-  "17": {
-   "Student t (= ANOVA)": 0.624306,
-   "Welch t (unequal spreads)": 0.61787,
-   "Mann-Whitney U (ranks)": 0.2821,
-   "Brunner-Munzel (ranks, unequal spreads)": 0.299454,
-   "Permutation of the mean difference (every one)": 0.725298,
-   "Yuen t on 20% trimmed means": 0.164754,
-   "Binomial regression (bounded score)": 0.570853,
-   "Ordinal regression (ordered score)": 0.241932,
-   "Robust regression (Tukey), its own p": 0.0395533
+   "Yuen t on 20% trimmed means": 0.0935668
   }
  },
  "h1": {
@@ -750,39 +534,10 @@
     6.0
    ],
    "levene_p": 0.116452
-  },
-  "17": {
-   "direct": [
-    8,
-    5.25,
-    1.0351
-   ],
-   "recursive": [
-    9,
-    5.55556,
-    1.424
-   ],
-   "diff": 0.305556,
-   "welch_ci": [
-    -0.975908,
-    1.58702
-   ],
-   "d": 0.242973,
-   "d_ci": [
-    -0.717272,
-    1.19526
-   ],
-   "eta2": 0.0163957,
-   "medians": [
-    5.0,
-    6.0
-   ],
-   "levene_p": 0.875963
   }
  },
  "robust_perm": {
-  "16": 0.0586471,
-  "17": 0.17894
+  "16": 0.0586471
  },
  "curves": {
   "16": {
@@ -866,88 +621,6 @@
     "error on a learner left out": 0.618718,
     "ΔAICc": 0.0
    }
-  },
-  "17": {
-   "one mean for everyone": {
-    "parameters": 1.0,
-    "R²": 0.0,
-    "adjusted R²": 0.0,
-    "AICc": 59.0465,
-    "error on a learner left out": 1.26553,
-    "ΔAICc": 0.0
-   },
-   "condition only": {
-    "parameters": 2.0,
-    "R²": 0.0163957,
-    "adjusted R²": -0.049178,
-    "AICc": 61.7544,
-    "error on a learner left out": 1.33565,
-    "ΔAICc": 2.70797
-   },
-   "pretest only, straight": {
-    "parameters": 2.0,
-    "R²": 0.0581592,
-    "adjusted R²": -0.00463017,
-    "AICc": 61.0169,
-    "error on a learner left out": 1.27035,
-    "ΔAICc": 1.97039
-   },
-   "two parallel lines": {
-    "parameters": 3.0,
-    "R²": 0.0731276,
-    "adjusted R²": -0.0592828,
-    "AICc": 64.2317,
-    "error on a learner left out": 1.33856,
-    "ΔAICc": 5.18522
-   },
-   "two lines, own slopes (declared)": {
-    "parameters": 4.0,
-    "R²": 0.197229,
-    "adjusted R²": 0.011974,
-    "AICc": 65.9092,
-    "error on a learner left out": 1.298,
-    "ΔAICc": 6.86275
-   },
-   "parallel log curves": {
-    "parameters": 3.0,
-    "R²": 0.0489422,
-    "adjusted R²": -0.0869231,
-    "AICc": 64.6696,
-    "error on a learner left out": 1.3809,
-    "ΔAICc": 5.62312
-   },
-   "log curves, own slopes": {
-    "parameters": 4.0,
-    "R²": 0.229797,
-    "adjusted R²": 0.0520578,
-    "AICc": 65.2052,
-    "error on a learner left out": 1.23299,
-    "ΔAICc": 6.15868
-   },
-   "parallel parabolas": {
-    "parameters": 4.0,
-    "R²": 0.0920339,
-    "adjusted R²": -0.117497,
-    "AICc": 68.0026,
-    "error on a learner left out": 1.41001,
-    "ΔAICc": 8.95608
-   },
-   "own parabolas": {
-    "parameters": 6.0,
-    "R²": 0.309944,
-    "adjusted R²": -0.00371733,
-    "AICc": 74.3271,
-    "error on a learner left out": 1.44488,
-    "ΔAICc": 15.2806
-   },
-   "step at pretest 3, own steps": {
-    "parameters": 4.0,
-    "R²": 0.252276,
-    "adjusted R²": 0.0797248,
-    "AICc": 64.7016,
-    "error on a learner left out": 1.26479,
-    "ΔAICc": 5.65513
-   }
   }
  },
  "declared": {
@@ -963,35 +636,15 @@
    "p, leaving out one learner: lowest": 0.00210129,
    "highest": 0.113613,
    "below .05": "6 of 16"
-  },
-  "17": {
-   "interaction p": 0.179819,
-   "kept": false,
-   "effect": 0.292035,
-   "low": -1.02525,
-   "high": 1.60932,
-   "p": 0.641772,
-   "p by shuffling the whole procedure": 0.6718,
-   "how often the procedure says p < .05 without an effect": 0.0447,
-   "p, leaving out one learner: lowest": 0.0397909,
-   "highest": 0.928002,
-   "below .05": "1 of 17"
   }
  },
  "interaction_p": {
   "16": {
-   "straight lines": 0.00818448,
-   "straight lines, by shuffling": 0.00259974,
+   "Tobit (limit at 7)": 0.003615,
    "binomial": 0.0763787,
    "ordinal": 0.00267923,
-   "Tobit (limit at 7)": 0.003615
-  },
-  "17": {
-   "straight lines": 0.179819,
-   "straight lines, by shuffling": 0.0535946,
-   "binomial": 0.124914,
-   "ordinal": 0.0226742,
-   "Tobit (limit at 7)": 0.116378
+   "straight lines": 0.00818448,
+   "straight lines, by shuffling": 0.00259974
   }
  },
  "ceiling_sim": {
@@ -1066,60 +719,6 @@
    "low": -2.35943,
    "high": 0.381084,
    "p": 0.141733
-  },
-  {
-   "sample": "17",
-   "pretest": 0,
-   "learners there (direct, recursive)": "0, 1",
-   "difference": 1.68755,
-   "low": -0.795349,
-   "high": 4.17045,
-   "p": 0.16579
-  },
-  {
-   "sample": "17",
-   "pretest": 1,
-   "learners there (direct, recursive)": "3, 1",
-   "difference": 1.10742,
-   "low": -0.677552,
-   "high": 2.8924,
-   "p": 0.203096
-  },
-  {
-   "sample": "17",
-   "pretest": 2,
-   "learners there (direct, recursive)": "2, 4",
-   "difference": 0.527299,
-   "low": -0.803357,
-   "high": 1.85796,
-   "p": 0.407451
-  },
-  {
-   "sample": "17",
-   "pretest": 3,
-   "learners there (direct, recursive)": "1, 0",
-   "difference": -0.0528251,
-   "low": -1.43785,
-   "high": 1.3322,
-   "p": 0.935586
-  },
-  {
-   "sample": "17",
-   "pretest": 4,
-   "learners there (direct, recursive)": "1, 2",
-   "difference": -0.63295,
-   "low": -2.53797,
-   "high": 1.27207,
-   "p": 0.485586
-  },
-  {
-   "sample": "17",
-   "pretest": 5,
-   "learners there (direct, recursive)": "1, 1",
-   "difference": -1.21307,
-   "low": -3.84044,
-   "high": 1.41429,
-   "p": 0.336747
   }
  ],
  "slopes": {
@@ -1133,18 +732,6 @@
     "slope": -0.15,
     "r": -0.474342,
     "p": 0.235013
-   }
-  },
-  "17": {
-   "direct": {
-    "slope": 0.519685,
-    "r": 0.756078,
-    "p": 0.0299685
-   },
-   "recursive": {
-    "slope": -0.0604396,
-    "r": -0.0674809,
-    "p": 0.86305
    }
   }
  },
@@ -1161,6 +748,48 @@
   "Cook's distance (above 0.24 is 4/n)": 0.562061,
   "d if the lowest of BOTH groups is left out": 0.741798,
   "its p": 0.175385
+ },
+ "samples": {
+  "the study's 16": {
+   "direct, recursive": "8, 8",
+   "difference": 0.75,
+   "d": 0.910465,
+   "d, low": -0.139343,
+   "d, high": 1.93139,
+   "p (ANOVA)": 0.0900535,
+   "p (declared ANCOVA)": 0.0397909,
+   "p of the interaction": 0.00818448
+  },
+  "with the outlier (17)": {
+   "direct, recursive": "8, 9",
+   "difference": 0.305556,
+   "d": 0.242973,
+   "d, low": -0.717272,
+   "d, high": 1.19526,
+   "p (ANOVA)": 0.624306,
+   "p (declared ANCOVA)": 0.641772,
+   "p of the interaction": 0.179819
+  },
+  "the 16 without the two marked by the course question (14)": {
+   "direct, recursive": "8, 6",
+   "difference": 0.75,
+   "d": 0.842927,
+   "d, low": -0.282682,
+   "d, high": 1.93695,
+   "p (ANOVA)": 0.144544,
+   "p (declared ANCOVA)": 0.053225,
+   "p of the interaction": 0.00833519
+  },
+  "by the letter of the M4 plan: outlier in, those two out (15)": {
+   "direct, recursive": "8, 7",
+   "difference": 0.178571,
+   "d": 0.133631,
+   "d, low": -0.884557,
+   "d, high": 1.14675,
+   "p (ANOVA)": 0.800296,
+   "p (declared ANCOVA)": 0.816825,
+   "p of the interaction": 0.255715
+  }
  },
  "exclusion_sim": {
   "everyone": [
@@ -1193,18 +822,6 @@
    "our guess before the study": 0.4
   },
   {
-   "item": "greedy drops a lucky leader",
-   "sample": "17",
-   "direct right": "4 of 8",
-   "recursive right": "8 of 9",
-   "smallest expected count": 2.35294,
-   "chi-square p": 0.0790083,
-   "with Yates": 0.221233,
-   "Fisher p": 0.131222,
-   "share right": 0.705882,
-   "our guess before the study": 0.4
-  },
-  {
    "item": "greedy locks in after a small dip",
    "sample": "16",
    "direct right": "8 of 8",
@@ -1214,18 +831,6 @@
    "with Yates": null,
    "Fisher p": null,
    "share right": 1.0,
-   "our guess before the study": 0.55
-  },
-  {
-   "item": "greedy locks in after a small dip",
-   "sample": "17",
-   "direct right": "8 of 8",
-   "recursive right": "8 of 9",
-   "smallest expected count": 0.470588,
-   "chi-square p": 0.331137,
-   "with Yates": 1.0,
-   "Fisher p": 1.0,
-   "share right": 0.941176,
    "our guess before the study": 0.55
   },
   {
@@ -1241,34 +846,10 @@
    "our guess before the study": 0.45
   },
   {
-   "item": "which options UCB could pick",
-   "sample": "17",
-   "direct right": "7 of 8",
-   "recursive right": "6 of 9",
-   "smallest expected count": 1.88235,
-   "chi-square p": 0.312132,
-   "with Yates": 0.661389,
-   "Fisher p": 0.576471,
-   "share right": 0.764706,
-   "our guess before the study": 0.45
-  },
-  {
    "item": "close options cost UCB more",
    "sample": "16",
    "direct right": "8 of 8",
    "recursive right": "8 of 8",
-   "smallest expected count": null,
-   "chi-square p": null,
-   "with Yates": null,
-   "Fisher p": null,
-   "share right": 1.0,
-   "our guess before the study": 0.4
-  },
-  {
-   "item": "close options cost UCB more",
-   "sample": "17",
-   "direct right": "8 of 8",
-   "recursive right": "9 of 9",
    "smallest expected count": null,
    "chi-square p": null,
    "with Yates": null,
@@ -1286,18 +867,6 @@
    "with Yates": null,
    "Fisher p": null,
    "share right": 1.0,
-   "our guess before the study": 0.4
-  },
-  {
-   "item": "a bonus that stops growing",
-   "sample": "17",
-   "direct right": "8 of 8",
-   "recursive right": "8 of 9",
-   "smallest expected count": 0.470588,
-   "chi-square p": 0.331137,
-   "with Yates": 1.0,
-   "Fisher p": 1.0,
-   "share right": 0.941176,
    "our guess before the study": 0.4
   },
   {
@@ -1313,18 +882,6 @@
    "our guess before the study": 0.45
   },
   {
-   "item": "read greedy and UCB from logs",
-   "sample": "17",
-   "direct right": "3 of 8",
-   "recursive right": "6 of 9",
-   "smallest expected count": 3.76471,
-   "chi-square p": 0.229142,
-   "with Yates": 0.474104,
-   "Fisher p": 0.346935,
-   "share right": 0.529412,
-   "our guess before the study": 0.45
-  },
-  {
    "item": "when exploring costs",
    "sample": "16",
    "direct right": "4 of 8",
@@ -1335,28 +892,12 @@
    "Fisher p": 1.0,
    "share right": 0.5625,
    "our guess before the study": 0.35
-  },
-  {
-   "item": "when exploring costs",
-   "sample": "17",
-   "direct right": "4 of 8",
-   "recursive right": "5 of 9",
-   "smallest expected count": 3.76471,
-   "chi-square p": 0.818821,
-   "with Yates": 1.0,
-   "Fisher p": 1.0,
-   "share right": 0.529412,
-   "our guess before the study": 0.35
   }
  ],
  "alpha": {
   "16": {
    "alpha, all seven items": -0.210993,
-   "alpha, the four items somebody missed in the 16": -0.241135
-  },
-  "17": {
-   "alpha, all seven items": 0.347154,
-   "alpha, the four items somebody missed in the 16": -0.077135
+   "alpha, the four items somebody missed": -0.241135
   }
  },
  "answer_level": [
@@ -1367,140 +908,104 @@
    "by item and learner, GEE": 0.0485093,
    "GEE, corrected for few learners": 0.0839987,
    "odds ratio (by item)": 2.23077
-  },
-  {
-   "sample": "17",
-   "answers pooled, chi-square (ignores who answered)": 0.260024,
-   "by item, Cochran-Mantel-Haenszel": 0.26289,
-   "by item and learner, GEE": 0.225055,
-   "GEE, corrected for few learners": 0.285118,
-   "odds ratio (by item)": 1.76
   }
  ],
  "specs": {
-  "n": 126,
-  "favour": 115,
+  "n": 42,
+  "favour": 42,
   "p05": 12,
   "p05_favouring_direct": 0,
-  "median": 9.86355,
-  "min": -3.8837,
+  "median": 13.6108,
+  "min": 3.15716,
   "max": 28.9568,
-  "p_joint": 0.254686,
+  "p_joint": 0.0589853,
   "by_who": [
    {
-    "who": "the team's 16",
+    "who": "all 16",
     "analyses": 21,
     "median_points": 10.3842,
     "share_favouring_recursive": 1.0,
     "p_below_05": 2
    },
    {
-    "who": "all 17",
-    "analyses": 21,
-    "median_points": 4.17193,
-    "share_favouring_recursive": 0.809524,
-    "p_below_05": 0
-   },
-   {
-    "who": "16, less the two flagged (14)",
-    "analyses": 21,
-    "median_points": 10.3132,
-    "share_favouring_recursive": 1.0,
-    "p_below_05": 0
-   },
-   {
-    "who": "M4's rule: 17, less the two flagged (15)",
-    "analyses": 21,
-    "median_points": 2.43345,
-    "share_favouring_recursive": 0.761905,
-    "p_below_05": 0
-   },
-   {
-    "who": "16, less three who used notes (13)",
+    "who": "less three who used notes (13)",
     "analyses": 21,
     "median_points": 15.493,
     "share_favouring_recursive": 1.0,
     "p_below_05": 10
-   },
-   {
-    "who": "17, less three who used notes (14)",
-    "analyses": 21,
-    "median_points": 8.92857,
-    "share_favouring_recursive": 0.904762,
-    "p_below_05": 0
    }
   ],
   "by_adj": [
    {
     "adjusted for": "nothing",
-    "analyses": 18,
-    "median_points": 10.7143,
+    "analyses": 6,
+    "median_points": 15.4422,
     "share_favouring_recursive": 1.0,
     "p_below_05": 3
    },
    {
     "adjusted for": "pretest",
-    "analyses": 18,
-    "median_points": 10.3831,
+    "analyses": 6,
+    "median_points": 14.574,
     "share_favouring_recursive": 1.0,
     "p_below_05": 2
    },
    {
     "adjusted for": "pretest, own slopes",
-    "analyses": 18,
-    "median_points": 10.5545,
+    "analyses": 6,
+    "median_points": 10.8244,
     "share_favouring_recursive": 1.0,
     "p_below_05": 4
    },
    {
     "adjusted for": "facts taught",
-    "analyses": 18,
-    "median_points": 11.2784,
+    "analyses": 6,
+    "median_points": 15.1387,
     "share_favouring_recursive": 1.0,
     "p_below_05": 2
    },
    {
     "adjusted for": "pretest and facts taught",
-    "analyses": 18,
-    "median_points": 10.4022,
-    "share_favouring_recursive": 0.944444,
+    "analyses": 6,
+    "median_points": 14.1873,
+    "share_favouring_recursive": 1.0,
     "p_below_05": 0
    },
    {
     "adjusted for": "characters written (log)",
-    "analyses": 18,
-    "median_points": 7.07258,
-    "share_favouring_recursive": 0.722222,
+    "analyses": 6,
+    "median_points": 10.768,
+    "share_favouring_recursive": 1.0,
     "p_below_05": 0
    },
    {
     "adjusted for": "test stopped by the clock",
-    "analyses": 18,
-    "median_points": 7.35294,
-    "share_favouring_recursive": 0.722222,
+    "analyses": 6,
+    "median_points": 13.9965,
+    "share_favouring_recursive": 1.0,
     "p_below_05": 1
    }
   ],
   "by_outcome": [
    {
     "outcome": "seven items",
-    "analyses": 42,
-    "median_points": 7.95133,
-    "share_favouring_recursive": 0.880952,
+    "analyses": 14,
+    "median_points": 10.8138,
+    "share_favouring_recursive": 1.0,
     "p_below_05": 5
    },
    {
     "outcome": "the four harder items",
-    "analyses": 42,
-    "median_points": 15.8449,
+    "analyses": 14,
+    "median_points": 18.9242,
     "share_favouring_recursive": 1.0,
     "p_below_05": 5
    },
    {
     "outcome": "answered items only",
-    "analyses": 42,
-    "median_points": 6.85693,
-    "share_favouring_recursive": 0.857143,
+    "analyses": 14,
+    "median_points": 8.50125,
+    "share_favouring_recursive": 1.0,
     "p_below_05": 2
    }
   ]
@@ -1586,97 +1091,12 @@
    "high": 1.52329,
    "p": 0.310376,
    "p of the covariate": 0.310376
-  },
-  {
-   "sample": "17",
-   "adjusted for": "nothing",
-   "difference": 0.305556,
-   "low": -0.996907,
-   "high": 1.60802,
-   "p": 0.624306,
-   "p of the covariate": null
-  },
-  {
-   "sample": "17",
-   "adjusted for": "pretest",
-   "difference": 0.292035,
-   "low": -1.02525,
-   "high": 1.60932,
-   "p": 0.641772,
-   "p of the covariate": 0.370287
-  },
-  {
-   "sample": "17",
-   "adjusted for": "facts taught",
-   "difference": 0.367131,
-   "low": -0.990413,
-   "high": 1.72468,
-   "p": 0.571111,
-   "p of the covariate": 0.558543
-  },
-  {
-   "sample": "17",
-   "adjusted for": "characters written (log)",
-   "difference": -0.000794276,
-   "low": -1.34406,
-   "high": 1.34247,
-   "p": 0.999006,
-   "p of the covariate": 0.168575
-  },
-  {
-   "sample": "17",
-   "adjusted for": "spoke to Kai",
-   "difference": 0.147982,
-   "low": -1.277,
-   "high": 1.57297,
-   "p": 0.826961,
-   "p of the covariate": 0.508976
-  },
-  {
-   "sample": "17",
-   "adjusted for": "minutes teaching",
-   "difference": 0.304677,
-   "low": -1.05236,
-   "high": 1.66171,
-   "p": 0.637573,
-   "p of the covariate": 0.961469
-  },
-  {
-   "sample": "17",
-   "adjusted for": "AFTER: minutes in practice",
-   "difference": 0.641638,
-   "low": -0.581649,
-   "high": 1.86492,
-   "p": 0.279515,
-   "p of the covariate": 0.0496157
-  },
-  {
-   "sample": "17",
-   "adjusted for": "AFTER: minutes on the test",
-   "difference": -0.00495824,
-   "low": -1.41533,
-   "high": 1.40542,
-   "p": 0.99409,
-   "p of the covariate": 0.256067
-  },
-  {
-   "sample": "17",
-   "adjusted for": "AFTER: test stopped by the clock",
-   "difference": -0.190476,
-   "low": -1.51764,
-   "high": 1.13669,
-   "p": 0.762749,
-   "p of the covariate": 0.0749414
   }
  ],
  "teach_kai": {
-  "8 of the 16": [
+  "the 8 recursive learners": [
    -0.776921,
    0.0293985
-  ],
-  "all 9": [
-   -0.832369,
-   0.00979951
   ]
  },
  "transfer": [
@@ -1685,64 +1105,56 @@
    "tested": "T01",
    "condition": "direct",
    "first answer in practice": "right (own)",
-   "then right on the test, the 16": "4 of 7",
-   "all 17": "4 of 7"
+   "then right on the test": "4 of 7"
   },
   {
    "practised": "P7",
    "tested": "T01",
    "condition": "direct",
    "first answer in practice": "wrong (own)",
-   "then right on the test, the 16": "0 of 1",
-   "all 17": "0 of 1"
+   "then right on the test": "0 of 1"
   },
   {
    "practised": "P7",
    "tested": "T01",
    "condition": "recursive",
    "first answer in practice": "right (Kai's)",
-   "then right on the test, the 16": "1 of 1",
-   "all 17": "1 of 1"
+   "then right on the test": "1 of 1"
   },
   {
    "practised": "P7",
    "tested": "T01",
    "condition": "recursive",
    "first answer in practice": "wrong (Kai's)",
-   "then right on the test, the 16": "7 of 7",
-   "all 17": "7 of 8"
+   "then right on the test": "7 of 7"
   },
   {
    "practised": "P8",
    "tested": "V21",
    "condition": "direct",
    "first answer in practice": "right (own)",
-   "then right on the test, the 16": "3 of 6",
-   "all 17": "3 of 6"
+   "then right on the test": "3 of 6"
   },
   {
    "practised": "P8",
    "tested": "V21",
    "condition": "direct",
    "first answer in practice": "wrong (own)",
-   "then right on the test, the 16": "0 of 2",
-   "all 17": "0 of 2"
+   "then right on the test": "0 of 2"
   },
   {
    "practised": "P8",
    "tested": "V21",
    "condition": "recursive",
    "first answer in practice": "right (Kai's)",
-   "then right on the test, the 16": "0 of 1",
-   "all 17": "0 of 2"
+   "then right on the test": "0 of 1"
   },
   {
    "practised": "P8",
    "tested": "V21",
    "condition": "recursive",
    "first answer in practice": "wrong (Kai's)",
-   "then right on the test, the 16": "6 of 7",
-   "all 17": "6 of 7"
+   "then right on the test": "6 of 7"
   }
  ],
  "transitions": [
@@ -1836,190 +1248,83 @@
     "high": 0.4719,
     "Sobel p": 0.756308
    }
-  },
-  "17": {
-   "constructive writing in practice (AI codes)": {
-    "a": 1.07097,
-    "p of a": 0.02188,
-    "b": 0.482402,
-    "p of b": 0.21104,
-    "total c": 0.305556,
-    "direct c'": -0.211082,
-    "a × b": 0.516637,
-    "low": -1.12502,
-    "high": 1.58123,
-    "Sobel p": 0.243434
-   },
-   "feeling responsible for Kai": {
-    "a": 1.43565,
-    "p of a": 0.000707595,
-    "b": 0.00607563,
-    "p of b": 0.990136,
-    "total c": 0.305556,
-    "direct c'": 0.296833,
-    "a × b": 0.00872249,
-    "low": -1.19938,
-    "high": 2.0611,
-    "Sobel p": 0.989959
-   },
-   "effort": {
-    "a": 0.759054,
-    "p of a": 0.121178,
-    "b": -0.147311,
-    "p of b": 0.681336,
-    "total c": 0.305556,
-    "direct c'": 0.417373,
-    "a × b": -0.111817,
-    "low": -2.18926,
-    "high": 0.373749,
-    "Sobel p": 0.684516
-   },
-   "characters written while teaching": {
-    "a": 0.770118,
-    "p of a": 0.115377,
-    "b": 0.549858,
-    "p of b": 0.110312,
-    "total c": 0.305556,
-    "direct c'": -0.1179,
-    "a × b": 0.423456,
-    "low": -0.0319032,
-    "high": 1.28491,
-    "Sobel p": 0.232683
-   },
-   "minutes on the test": {
-    "a": -0.775068,
-    "p of a": 0.112847,
-    "b": -0.400628,
-    "p of b": 0.256067,
-    "total c": 0.305556,
-    "direct c'": -0.00495824,
-    "a × b": 0.310514,
-    "low": -0.148746,
-    "high": 1.30095,
-    "Sobel p": 0.332709
-   }
   }
  },
  "correlations": {
   "believes they understand": {
    "rho 16": 0.576569,
    "p 16": 0.0193896,
-   "rho 17": 0.539903,
-   "p 17": 0.0252805,
-   "Holm p 16": 0.290843,
-   "Holm p 17": 0.353927
+   "Holm p 16": 0.290843
   },
   "characters written while teaching": {
    "rho 16": 0.530012,
    "p 16": 0.034708,
-   "rho 17": 0.530986,
-   "p 17": 0.0282958,
-   "Holm p 16": 0.485913,
-   "Holm p 17": 0.367845
+   "Holm p 16": 0.485913
   },
   "minutes on the test": {
    "rho 16": -0.459476,
    "p 16": 0.0733733,
-   "rho 17": -0.557423,
-   "p 17": 0.0200849,
-   "Holm p 16": 0.953853,
-   "Holm p 17": 0.301273
+   "Holm p 16": 0.953853
   },
   "effort": {
    "rho 16": 0.448047,
    "p 16": 0.0817792,
-   "rho 17": 0.175658,
-   "p 17": 0.500079,
-   "Holm p 16": 0.98135,
-   "Holm p 17": 1.0
+   "Holm p 16": 0.98135
   },
   "minutes in practice": {
    "rho 16": -0.393542,
    "p 16": 0.131527,
-   "rho 17": -0.457927,
-   "p 17": 0.0645387,
-   "Holm p 16": 1.0,
-   "Holm p 17": 0.774464
+   "Holm p 16": 1.0
   },
   "seconds per message": {
    "rho 16": -0.352283,
    "p 16": 0.180828,
-   "rho 17": -0.263536,
-   "p 17": 0.306764,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "messages while teaching": {
    "rho 16": 0.30626,
    "p 16": 0.248641,
-   "rho 17": 0.262203,
-   "p 17": 0.309308,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "responsible for Kai": {
    "rho 16": 0.291101,
    "p 16": 0.274018,
-   "rho 17": 0.203273,
-   "p 17": 0.433921,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "pretest": {
    "rho 16": 0.281877,
    "p 16": 0.290198,
-   "rho 17": 0.271328,
-   "p 17": 0.292145,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "a wrong mark was discouraging": {
    "rho 16": -0.234324,
    "p 16": 0.38238,
-   "rho 17": -0.335454,
-   "p 17": 0.188076,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "enjoyment": {
    "rho 16": 0.201634,
    "p 16": 0.453945,
-   "rho 17": 0.0070938,
-   "p 17": 0.978443,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "minutes teaching": {
    "rho 16": -0.190423,
    "p 16": 0.479932,
-   "rho 17": -0.0626224,
-   "p 17": 0.811287,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "facts taught": {
    "rho 16": 0.174755,
    "p 16": 0.517421,
-   "rho 17": -0.000665496,
-   "p 17": 0.997977,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "times the tab was left": {
    "rho 16": -0.100491,
    "p 16": 0.711161,
-   "rho 17": -0.123394,
-   "p 17": 0.637052,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   },
   "seconds reading": {
    "rho 16": -0.0698733,
    "p 16": 0.797075,
-   "rho 17": -0.207947,
-   "p 17": 0.423193,
-   "Holm p 16": 1.0,
-   "Holm p 17": 1.0
+   "Holm p 16": 1.0
   }
  },
  "r_needed_16": [
@@ -2093,94 +1398,55 @@
    "recursive 16": 5.375,
    "p 16": 0.0056502,
    "d 16": 2.02772,
-   "direct 17": 2.625,
-   "recursive 17": 5.33333,
-   "p 17": 0.00338784,
-   "d 17": 2.06209,
-   "Holm p 16": 0.0395514,
-   "Holm p 17": 0.0237149
+   "Holm p 16": 0.0395514
   },
   "enjoyment": {
    "direct 16": 5.0,
    "recursive 16": 6.0,
    "p 16": 0.081757,
    "d 16": 0.83666,
-   "direct 17": 5.0,
-   "recursive 17": 6.11111,
-   "p 17": 0.0467885,
-   "d 17": 0.941554,
-   "Holm p 16": 0.490542,
-   "Holm p 17": 0.280731
+   "Holm p 16": 0.490542
   },
   "a wrong mark was discouraging": {
    "direct 16": 1.875,
    "recursive 16": 3.25,
    "p 16": 0.205932,
    "d 16": 0.830506,
-   "direct 17": 1.875,
-   "recursive 17": 3.44444,
-   "p 17": 0.120512,
-   "d 17": 0.948168,
-   "Holm p 16": 0.823727,
-   "Holm p 17": 0.482048
+   "Holm p 16": 0.823727
   },
   "effort in teaching Kai": {
    "direct 16": 4.5,
    "recursive 16": 5.375,
    "p 16": 0.102085,
    "d 16": 0.670039,
-   "direct 17": 4.5,
-   "recursive 17": 5.55556,
-   "p 17": 0.0591225,
-   "d 17": 0.798348,
-   "Holm p 16": 0.510423,
-   "Holm p 17": 0.295613
+   "Holm p 16": 0.510423
   },
   "marks were about Kai (1: about me)": {
    "direct 16": 2.625,
    "recursive 16": 3.625,
    "p 16": 0.291766,
    "d 16": 0.625786,
-   "direct 17": 2.625,
-   "recursive 17": 3.88889,
-   "p 17": 0.173979,
-   "d 17": 0.766685,
-   "Holm p 16": 0.823727,
-   "Holm p 17": 0.521936
+   "Holm p 16": 0.823727
   },
   "believes they understand": {
    "direct 16": 5.875,
    "recursive 16": 6.25,
    "p 16": 0.242763,
    "d 16": 0.398862,
-   "direct 17": 5.875,
-   "recursive 17": 6.22222,
-   "p 17": 0.260144,
-   "d 17": 0.381424,
-   "Holm p 16": 0.823727,
-   "Holm p 17": 0.521936
+   "Holm p 16": 0.823727
   },
   "practice helped": {
    "direct 16": 5.625,
    "recursive 16": 5.625,
    "p 16": 1.0,
    "d 16": 0.0,
-   "direct 17": 5.625,
-   "recursive 17": 5.77778,
-   "p 17": 0.801873,
-   "d 17": 0.150631,
-   "Holm p 16": 1.0,
-   "Holm p 17": 0.801873
+   "Holm p 16": 1.0
   }
  },
  "bayes": {
   "16": {
    "any effect against none": 1.2173,
    "an effect towards recursive against none": 2.23862
-  },
-  "17": {
-   "any effect against none": 0.457494,
-   "an effect towards recursive against none": 0.600408
   }
  },
  "replication": [
@@ -2211,34 +1477,6 @@
    "both, high": 1.1464,
    "our weight": 0.285891,
    "Bayes factor, original against no effect": 3.02139
-  },
-  {
-   "sample": "17",
-   "original compared with": "rules in menus (Represent)",
-   "original d": 0.75,
-   "our d": 0.242973,
-   "p of the difference between the two": 0.357852,
-   "range to expect for a study our size, low": -0.330816,
-   "high": 1.83082,
-   "both together": 0.63956,
-   "both, low": 0.193439,
-   "both, high": 1.08568,
-   "our weight": 0.217819,
-   "Bayes factor, original against no effect": 0.663475
-  },
-  {
-   "sample": "17",
-   "original compared with": "rules in free text (Explain)",
-   "original d": 0.47,
-   "our d": 0.242973,
-   "p of the difference between the two": 0.700476,
-   "range to expect for a study our size, low": -0.68674,
-   "high": 1.62674,
-   "both together": 0.398003,
-   "both, low": -0.140295,
-   "both, high": 0.936302,
-   "our weight": 0.317128,
-   "Bayes factor, original against no effect": 0.874811
   }
  ],
  "forest": [
@@ -2257,29 +1495,15 @@
    52
   ],
   [
-   "Ours: the team's 16",
+   "Ours",
    0.910465,
    -0.139343,
    1.93139,
    16
-  ],
-  [
-   "Ours: all 17",
-   0.242973,
-   -0.717272,
-   1.19526,
-   17
-  ],
-  [
-   "Ours: M4's rule",
-   0.133631,
-   -0.884557,
-   1.14675,
-   15
   ]
  ],
  "need": {
-  "ours, the 16": {
+  "ours": {
    "d": 0.910465,
    "power with 8 per group": 0.396111,
    "per group for 80% power": 20.0,
@@ -2302,14 +1526,6 @@
    "per group for 90% power": 97.0,
    "per group for 80%, one-sided": 57.0,
    "mean |d| of the significant studies with 8 per group": 1.40753
-  },
-  "ours, all 17": {
-   "d": 0.242973,
-   "power with 8 per group": 0.0738735,
-   "per group for 80% power": 267.0,
-   "per group for 90% power": 357.0,
-   "per group for 80%, one-sided": 211.0,
-   "mean |d| of the significant studies with 8 per group": 1.36369
   }
  },
  "mde8": 1.50663,
