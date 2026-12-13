@@ -27,8 +27,9 @@ if (!BASE) {
     console.error("Port 3199 is already in use (a leftover test server?). Stop it first: kill $(lsof -ti tcp:3199)");
     process.exit(1);
   }
-  // its own process group, so stopping it also stops the next-server that pnpm starts
-  server = spawn("pnpm", ["exec", "next", "start", "-p", "3199"], { env: { ...process.env, ...safe }, stdio: "ignore", detached: true });
+  // Next run by this Node (Windows can't spawn pnpm without a shell); elsewhere in its own process group, so stopping
+  // it also stops what it starts
+  server = spawn(process.execPath, [join("node_modules", "next", "dist", "bin", "next"), "start", "-p", "3199"], { env: { ...process.env, ...safe }, stdio: "ignore", detached: process.platform !== "win32" });
   BASE = "http://localhost:3199";
   for (let i = 0; ; i++) {
     if (await fetch(BASE).then(() => true, () => false)) break;
@@ -39,7 +40,8 @@ if (!BASE) {
 const stopServer = () => {
   if (!server) return;
   try {
-    process.kill(-server.pid, "SIGTERM");
+    if (process.platform === "win32") server.kill();
+    else process.kill(-server.pid, "SIGTERM");
   } catch {
     // already gone
   }
@@ -875,8 +877,8 @@ else {
   const twice = await post("/api/session", { accessCode: code, consent: true });
   check(noConsent.status === 400, "a session doesn't start without the study consent, whatever the browser sends");
 
-  // one participant code for everyone (2026-11-17): every start gets a participant number of its own, every 4 starts
-  // split 2 and 2 between the conditions, the number typed as the code doesn't start the study again, and the
+  // one participant code for everyone (2026-11-17): every start gets a participant number of its own, the starts
+  // split evenly between the conditions, the number typed as the code doesn't start the study again, and the
   // welcome page and the thank-you page show the number. A second start from the same browser is linked to the first:
   // through the server's cookie and the page's storage, and through the cookie alone once the storage is wiped
   {
@@ -928,9 +930,13 @@ else {
     const startOf = (n) => (existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []).find((e) => e.t === "session_start" && e.pid === digits(n));
     const linked = !existsSync(log) || (startOf(nums[0])?.priorNumber === null && startOf(nums[1])?.priorNumber === digits(nums[0]) && startOf(nums[1])?.priorFrom === "both" && startOf(second)?.priorNumber === digits(mine[0]) && startOf(second)?.priorFrom === "cookie");
     check(cookie?.httpOnly === true && cookie?.value === digits(mine[0]) && second !== mine[0] && linked, `a second start from the same browser is linked to the first: the server's number cookie (HttpOnly) and the page's storage, and the cookie alone after the storage is wiped (${second} after ${mine[0]})`);
+    // each start goes to the condition with fewer active participants (2026-12-01), whatever the store held before: once
+    // an older gap is made up for, neither condition gets more than one start ahead
+    const lead = conds.reduce((a, c) => [...a, a.at(-1) + (c === "direct" ? 1 : -1)], [0]).slice(-6);
+    const evenly = Math.max(...lead) - Math.min(...lead) <= 2;
     check(
-      everyone.code.replace(/-/g, "").length === 8 && starts.every((x) => x.status === 200) && new Set(nums).size === 8 && nums.every((n) => /^[1-9]\d{3} \d{4}$/.test(n)) && [0, 4].every((b) => conds.slice(b, b + 4).filter((c) => c === "direct").length === 2) && back.status === 409 && /participant number/.test(back.json.error) && mine[0] === mine[1] && onWelcome === mine[0] && atEnd === mine[0] && onOneScreen,
-      `one participant code for everyone: 8 characters, 8 starts with 8 numbers (${nums.slice(0, 2).join(", ")}, …), conditions ${conds.map((c) => c[0]).join("")} (2 and 2 in every 4), a number typed as the code gets "${back.json.error}"; the number kept in the browser, on the welcome page (still one screen) and on the thank-you page`,
+      everyone.code.replace(/-/g, "").length === 8 && starts.every((x) => x.status === 200) && new Set(nums).size === 8 && nums.every((n) => /^[1-9]\d{3} \d{4}$/.test(n)) && evenly && back.status === 409 && /participant number/.test(back.json.error) && mine[0] === mine[1] && onWelcome === mine[0] && atEnd === mine[0] && onOneScreen,
+      `one participant code for everyone: 8 characters, 8 starts with 8 numbers (${nums.slice(0, 2).join(", ")}, …), conditions ${conds.map((c) => c[0]).join("")} (always the one behind), a number typed as the code gets "${back.json.error}"; the number kept in the browser, on the welcome page (still one screen) and on the thank-you page`,
     );
   }
 
@@ -1091,7 +1097,7 @@ else {
   check(trial.status === 200 && trial.json.team === false && !trial.json.debug, "a trial code gives a participant's session (no shortcuts, no debug skip)");
   // the other admin pages render
   const pages = [];
-  for (const [path, sel] of [["/admin/live", ".adm-live"], ["/admin/content", ".cnt-ideas"], ["/admin/health", ".adm-kpis"], ["/admin/sessions?scope=team", ".adm-sessions"], ["/admin/feedback", ".adm-view"]]) {
+  for (const [path, sel] of [["/admin/live", ".adm-live"], ["/admin/coding", ".cd-task"], ["/admin/analysis", ".adm-card h2"], ["/admin/content", ".cnt-ideas"], ["/admin/health", ".adm-kpis"], ["/admin/sessions?scope=team", ".adm-sessions"], ["/admin/feedback", ".adm-view"]]) {
     await adm.goto(BASE + path, { waitUntil: "load" });
     if (!(await adm.$(sel))) pages.push(path);
   }
@@ -1099,7 +1105,7 @@ else {
   await shot(adm, "11-admin-content", true);
   await adm.goto(BASE + "/admin/live", { waitUntil: "load" });
   await shot(adm, "11-admin-live", true);
-  check(!pages.length, `admin pages render: live, topic content, health, sessions, feedback${pages.length ? ` (failed: ${pages.join(", ")})` : ""}`);
+  check(!pages.length, `admin pages render: live, coding, analysis, topic content, health, sessions, feedback${pages.length ? ` (failed: ${pages.join(", ")})` : ""}`);
   await adm.goto(BASE + "/admin/codes", { waitUntil: "load" });
   await shot(adm, "11-admin-codes", true);
   for (const c of made.json.codes ?? []) await post("/api/admin/codes", { action: "delete", code: c.code });

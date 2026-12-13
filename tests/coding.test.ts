@@ -6,6 +6,7 @@ import {
   gate,
   halfOf,
   humanNeed,
+  mayCode,
   krippendorffAlpha,
   nextFor,
   pickCalibration,
@@ -105,6 +106,17 @@ describe("a colleague and the AI", () => {
     expect(gate(reasons, bad, cfg).open).toBe(false);
     const good = units.map((u) => unitState(u, cfg.calibration.includes(u.id) ? [c("phil", "1", right(u)), c(AI, "2", right(u), v)] : [], undefined, cfg));
     expect(gate(reasons, good, cfg).open).toBe(true);
+  });
+  it("lets a second colleague give an opinion on the calibration set, and nobody a third", () => {
+    const one = units.map((u) => unitState(u, cfg.calibration.includes(u.id) ? [c("phil", "1", "1")] : [], undefined, cfg));
+    const cal = one.find((u) => u.cal)!;
+    expect(nextFor(one, "phil", cfg, false)).toBeNull();
+    expect(nextFor(one, "rafael", cfg, false)!.cal).toBe(true);
+    expect([mayCode(cal, "rafael", cfg, false), mayCode(cal, "phil", cfg, false), mayCode(one.find((u) => !u.cal)!, "rafael", cfg, false)]).toEqual(["second", null, null]);
+    expect(mayCode(unitState(cal, [c("phil", "1", "1"), c("rafael", "2", "1")], undefined, cfg), "andrii", cfg, false)).toBeNull();
+    // needed ones come before second opinions
+    const part = units.map((u) => unitState(u, u.id === cfg.calibration[0] ? [c("phil", "1", "1")] : [], undefined, cfg));
+    expect(mayCode(nextFor(part, "rafael", cfg, false)!, "rafael", cfg, false)).toBe("needed");
   });
   it("doesn't count AI codes from older guidance, and an AI code outside the calibration set is final", () => {
     const u = units.find((x) => !cfg.calibration.includes(x.id))!;

@@ -142,7 +142,7 @@ export async function loadUnits(): Promise<Unit[]> {
         options: p.options ?? [],
         key: letters(p.answer),
         whose,
-        tries: whose === "own" ? (tries.get(key) ?? []).map((a) => letters(a)) : kai ? [String(kai.answer ?? "")] : [],
+        tries: whose === "own" ? (tries.get(key) ?? []).map((a) => (p.options?.length && typeof a === "string" && /^[0-5]$/.test(a) ? letters(Number(a)) : letters(a))) : kai ? [String(kai.answer ?? "")] : [],
         kaiSteps: whose === "kai" && kai ? ((kai.steps as { text?: string }[] | undefined) ?? []).map((x) => String(x.text ?? "")) : [],
         work: whose === "own" ? work : null,
         text: whose === "own" ? mistake : correction,

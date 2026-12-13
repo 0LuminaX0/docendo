@@ -7,7 +7,9 @@
 // colleague or the AI. With the AI, each answer of the calibration set needs one human code; the AI codes the same set,
 // and the team rewrites the AI's guidance until it agrees with the human codes. The agreement that unlocks the rest is
 // measured on the held-out half of the calibration set, which the guidance never saw: tuning a prompt until it agrees
-// on the answers it was tuned on would overstate it. Then the AI codes the answers nobody has coded.
+// on the answers it was tuned on would overstate it. Then the AI codes the answers nobody has coded. Every task starts
+// with the AI as second rater (2026-12-13: one colleague and the AI are enough); a second colleague may still code the
+// calibration set, which then also gives the agreement between colleagues, and where the two differ the team settles.
 
 export type Code = { value: string; label: string; desc: string };
 export type Field = {
@@ -89,7 +91,7 @@ export const TASKS: Task[] = [
     id: "survey",
     label: "Practice strategies (questions after the test)",
     unit: "learner",
-    second: "human",
+    second: "ai",
     about:
       "One learner's two answers about practice, read together: what they did before calling Kai's answer right or wrong (the recursive condition only), and how they decided what to do after a wrong mark. Code what the learner says they did, not what you think they should have done. Where an answer fits two codes, take the one the learner acted on.",
     fields: [
@@ -429,11 +431,22 @@ export function humanNeed(u: UnitState, cfg: TaskConfig, open: boolean): number 
   return open && !u.human.length && !u.ai && !u.aiOld ? 1 : 0;
 }
 
-/** The next unit for a colleague: calibration first, units a colleague started first, then in coding order. */
+/**
+ * What a unit is to a colleague: one they should code (`needed`), a second opinion they may give (a calibration unit
+ * one other colleague has coded, with the AI as second rater: nothing waits for it, but it compares colleague with
+ * colleague), or nothing (theirs already, or it wants no more codes).
+ */
+export function mayCode(u: UnitState, coder: string, cfg: TaskConfig, open: boolean): "needed" | "second" | null {
+  if (u.human.some((c) => c.coder === coder)) return null;
+  if (humanNeed(u, cfg, open) > 0) return "needed";
+  return u.cal && u.human.length === 1 ? "second" : null;
+}
+
+/** The next unit for a colleague: needed ones first (calibration, then coding order), then second opinions. */
 export function nextFor<U extends UnitState>(units: U[], coder: string, cfg: TaskConfig, open: boolean): U | null {
-  const free = units.filter((u) => humanNeed(u, cfg, open) > 0 && !u.human.some((c) => c.coder === coder));
+  const free = units.filter((u) => mayCode(u, coder, cfg, open));
   if (!free.length) return null;
-  const rank = (u: U) => [u.cal ? 0 : 1, u.groupIx, u.human.length ? 0 : 1, u.shuffle];
+  const rank = (u: U) => [mayCode(u, coder, cfg, open) === "needed" ? 0 : 1, u.cal ? 0 : 1, u.groupIx, u.human.length ? 0 : 1, u.shuffle];
   return free.sort((a, b) => {
     const [x, y] = [rank(a), rank(b)];
     for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i]! - y[i]!;

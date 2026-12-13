@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireAdmin } from "@/lib/server/admin";
 import { eventStore } from "@/lib/server/events";
 import { viewOfTask, type Unit } from "@/lib/server/coding";
-import { CODER_COOKIE, coderKey, firstTwo, gate, humanNeed, nextFor, taskOf, type UnitState } from "@/lib/coding";
+import { CODER_COOKIE, coderKey, firstTwo, gate, mayCode, nextFor, taskOf, type UnitState } from "@/lib/coding";
 import AdminShell from "@/components/admin/AdminShell";
 import CoderName from "@/components/admin/CoderName";
 import CodeUnit from "@/components/admin/CodeUnit";
@@ -158,8 +158,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const asked = q.unit ? units.find((u) => u.id === q.unit) : undefined;
   let u: UnitState<Unit> | null | undefined;
   if (settle) u = asked?.open.length ? asked : units.find((x) => x.open.length);
-  else u = asked && (asked.human.some((c) => c.coder === coder) || humanNeed(asked, cfg, open) > 0) ? asked : nextFor(units, coder, cfg, open);
-  const left = units.filter((x) => humanNeed(x, cfg, open) > 0 && !x.human.some((c) => c.coder === coder)).length;
+  else u = asked && (asked.human.some((c) => c.coder === coder) || mayCode(asked, coder, cfg, open)) ? asked : nextFor(units, coder, cfg, open);
+  const left = units.filter((x) => mayCode(x, coder, cfg, open) === "needed").length;
+  const second = units.filter((x) => mayCode(x, coder, cfg, open) === "second").length;
   const at = u ? mine.findIndex((m) => m.unit === u.id) : -1;
   const prev = at > 0 ? mine[at - 1] : at < 0 ? mine.at(-1) : undefined;
   const toSettle = units.filter((x) => x.open.length).length;
@@ -172,7 +173,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <p className="note">
           {settle
             ? `${toSettle} disagreement${toSettle === 1 ? "" : "s"} left to settle. Settle them together: talk each one through, then pick the code you agree on.`
-            : `You have coded ${mine.length} ${task.unit}${mine.length === 1 ? "" : "s"} here; ${left} waiting for you${open ? "" : " in the calibration set"}. You never see anyone else's code.`}{" "}
+            : `You have coded ${mine.length} ${task.unit}${mine.length === 1 ? "" : "s"} here; ${left} waiting for you${open ? "" : " in the calibration set"}${second ? `, and ${second} a colleague has coded, where your code is a second opinion` : ""}. You never see anyone else's code.`}{" "}
           {!settle && prev && <Link href={`/admin/coding/${task.id}?unit=${prev.unit}`}>Back to your previous one</Link>}
         </p>
       </section>

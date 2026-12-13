@@ -1407,3 +1407,28 @@ textarea.dictating::placeholder { color: transparent; }
 .cd-dis p { margin: 4px 0 0; }
 .cd-unit-text { white-space: pre-wrap; font: 400 13px/1.45 var(--font-body), sans-serif; background: var(--sunk); border-radius: 8px; padding: 8px 10px; margin: 0; max-height: 220px; overflow: auto; }
 .cd-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+
+/* the Analysis page (2026-12-13) */
+.an-checks { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; line-height: 1.5; }
+.an-checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
+.an-checks svg { margin-top: 2px; }
+.an-checks .ok svg { color: #1f7a4a; }
+.an-checks .bad svg { color: #b3261e; }
+.an-checks .wait svg { color: #9e6d10; }
+.an-text { margin: 12px 0 0; font-size: 14.5px; line-height: 1.55; text-wrap: pretty; }
+.an-narrow { width: auto; min-width: min(100%, 560px); }
+.an-narrow td:not(:last-child), .an-narrow th:not(:last-child) { padding-right: 32px; }
+.an-two .adm-table + .note, .adm-card > .adm-table + .note { margin-top: 8px; }
+.an-total td { font-weight: 700; }
+.an-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 36px; align-items: start; margin-top: 12px; }
+.an-label { font: 500 12px var(--font-body), sans-serif; fill: var(--ink-2); }
+.an-mark { stroke: #fff; stroke-width: 1.2; }
+.an-mean line { stroke: var(--ink); stroke-width: 2; }
+.an-line { stroke-width: 2; }
+.an-zero { stroke: var(--ink-2); stroke-width: 1; }
+.an-orig line { stroke: #7b838e; stroke-width: 2; }
+.an-orig circle { fill: #7b838e; }
+.an-ours line { stroke: #7c5cd6; stroke-width: 2.5; }
+.an-ours circle { fill: #7c5cd6; }
+.an-ours .an-label { font-weight: 700; }
+@media (max-width: 1100px) { .an-two { grid-template-columns: minmax(0, 1fr); } }

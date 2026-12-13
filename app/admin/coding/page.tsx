@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { requireAdmin } from "@/lib/server/admin";
 import { eventStore } from "@/lib/server/events";
 import { aiAvailable, allViews, coderModel, summaryOf, unitText, type TaskView } from "@/lib/server/coding";
-import { CODER_COOKIE, coderKey, humanNeed, kappaReading, KAPPA_MIN, nextFor, promptVersion, type FieldAgreement } from "@/lib/coding";
+import { CODER_COOKIE, coderKey, kappaReading, KAPPA_MIN, mayCode, nextFor, promptVersion, type FieldAgreement } from "@/lib/coding";
 import AdminShell from "@/components/admin/AdminShell";
 import CoderName from "@/components/admin/CoderName";
 import AiRater from "@/components/admin/AiRater";
@@ -96,8 +96,8 @@ export default async function Page() {
         <div>
           <h1>Coding</h1>
           <p className="note">
-            Two raters code a calibration set (a quarter of the answers, at least 20, every item represented) until they agree substantially (Cohen&apos;s κ ≥ {KAPPA_MIN}); then one rater per answer is enough. The second rater is a colleague,
-            or the AI: then each calibration answer needs one code from you, and the AI must agree with you on the held-out half before it codes the rest. Participants&apos; sessions only; a hidden session leaves the coding.
+            Two raters code a calibration set (a quarter of the answers, at least 20, every item represented) until they agree substantially (Cohen&apos;s κ ≥ {KAPPA_MIN}); then one rater per answer is enough. The second rater is the AI
+            (each calibration answer needs one code from you, and the AI must agree with you on the held-out half before it codes the rest) or a colleague. A second colleague may code the calibration set either way. The results are on <Link href="/admin/analysis">Analysis</Link>. Participants&apos; sessions only; a hidden session leaves the coding.
           </p>
         </div>
         <div className="adm-actions">
@@ -113,7 +113,8 @@ export default async function Page() {
         const { task, cfg, units } = v;
         const s = summaryOf(v);
         const g = s.gate;
-        const left = coder ? units.filter((u) => humanNeed(u, cfg, g.open) > 0 && !u.human.some((c) => c.coder === coder)).length : 0;
+        const left = coder ? units.filter((u) => mayCode(u, coder, cfg, g.open) === "needed").length : 0;
+        const second = coder ? units.filter((u) => mayCode(u, coder, cfg, g.open) === "second").length : 0;
         const next = coder ? nextFor(units, coder, cfg, g.open) : null;
         const mine = coder ? units.filter((u) => u.human.some((c) => c.coder === coder)).length : 0;
         return (
@@ -125,8 +126,8 @@ export default async function Page() {
               </div>
               <div className="adm-actions">
                 {coder && next && (
-                  <Link className="btn small" href={`/admin/coding/${task.id}`}>
-                    {mine ? "Continue" : "Start"} ({left} for you)
+                  <Link className={left ? "btn small" : "btn ghost small"} href={`/admin/coding/${task.id}`}>
+                    {left ? `${mine ? "Continue" : "Start"} (${left} for you)` : `Give a second opinion (${second})`}
                   </Link>
                 )}
                 {coder && !next && units.length > 0 && <span className="adm-pill ok">Nothing for you now</span>}
