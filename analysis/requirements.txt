@@ -1,6 +1,6 @@
-pandas>=3.0
-scipy>=1.18
-statsmodels>=0.15
+pandas>=2.3
+scipy>=1.13
+statsmodels>=0.14.4
 matplotlib
 jupyterlab
 nbformat

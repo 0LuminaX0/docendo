@@ -22,3 +22,4 @@ data/
 # analysis environment (uv venv analysis/.venv && uv pip install -r analysis/requirements.txt)
 analysis/.venv/
 .ipynb_checkpoints/
+__pycache__/
