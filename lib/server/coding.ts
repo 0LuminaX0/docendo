@@ -180,7 +180,11 @@ export async function loadCodes(): Promise<Stored> {
       const rec = JSON.parse(v) as CodeRecord & Settled & TaskConfig;
       if (who === CONFIG) configs.set(key, rec);
       else if (who === SETTLED) settled.set(key, { by: rec.by, values: rec.values, at: rec.at, ...(rec.note ? { note: rec.note } : {}) });
-      else codes.set(key, [...(codes.get(key) ?? []), { coder: who, values: rec.values, at: rec.at, ...(rec.prompt ? { prompt: rec.prompt } : {}), ...(rec.reasons ? { reasons: rec.reasons } : {}) }]);
+      else
+        codes.set(key, [
+          ...(codes.get(key) ?? []),
+          { coder: who, values: rec.values, at: rec.at, ...(rec.changedAt ? { changedAt: rec.changedAt } : {}), ...(rec.prompt ? { prompt: rec.prompt } : {}), ...(rec.reasons ? { reasons: rec.reasons } : {}) },
+        ]);
     } catch {
       // a broken entry: skip it
     }
@@ -212,7 +216,8 @@ async function putMany(entries: [string, object][]) {
   await writeFile(FILE, JSON.stringify(d, null, 2));
 }
 
-export const saveCode = (task: TaskId, unit: string, coder: string, values: Record<string, string>) => put(`${unitKey(task, unit)}|${coder}`, { values, at: new Date().toISOString() });
+/** A colleague's code, first given or changed (lib/coding.ts: revise keeps when it was first given). */
+export const saveCode = (task: TaskId, unit: string, coder: string, rec: { values: Record<string, string>; at: string; changedAt?: string }) => put(`${unitKey(task, unit)}|${coder}`, rec);
 
 export const saveAiCodes = (task: TaskId, codes: { unit: string; values: Record<string, string>; reasons: Record<string, string>; prompt: string }[]) =>
   putMany(codes.map((c) => [`${unitKey(task, c.unit)}|${AI}`, { values: c.values, reasons: c.reasons, prompt: c.prompt, at: new Date().toISOString() }]));
@@ -354,21 +359,29 @@ export async function aiCode(task: Task, u: UnitState<Unit>, cfg: TaskConfig) {
   return { values, reasons, prompt: promptVersion(cfg.guidance), usage: r.usage, ms: r.ms };
 }
 
+/** The test item or practice problem a unit is about ("" for the survey, which is one per learner). */
+export const itemOf = (v: UnitView) => (v.kind === "reasons" ? v.item : v.kind === "writing" ? v.problem : "");
+
+/** The answer itself, for a list of one's codes. */
+export const answerOf = (v: UnitView) => (v.kind === "reasons" ? v.reason : v.kind === "writing" ? (v.text ?? v.work ?? "") : (v.decided ?? v.beforeCall ?? ""));
+
 // ---------- the export ----------
 
-/** Every code and settled code as rows, for coding.csv and the notebook (sid included, to join the sessions). */
+/**
+ * Every code and settled code as rows, for coding.csv and the notebook (sid included, to join the sessions). `at`:
+ * when the code was first given; `changed`: when its coder last changed it (empty if never).
+ */
 export function codingRows(views: TaskView[]) {
   const rows: Record<string, unknown>[] = [];
   for (const { task, cfg, units } of views) {
     const version = promptVersion(cfg.guidance);
     for (const u of units) {
-      const item = u.view.kind === "reasons" ? u.view.item : u.view.kind === "writing" ? u.view.problem : "";
-      const base = { task: task.id, second: cfg.second, unit: u.id, sid: u.sid, item, cal: u.cal, half: u.half ?? "" };
+      const base = { task: task.id, second: cfg.second, unit: u.id, sid: u.sid, item: itemOf(u.view), cal: u.cal, half: u.half ?? "" };
       for (const c of [...u.human, ...(u.ai ? [u.ai] : []), ...(u.aiOld ? [u.aiOld] : [])])
         for (const f of u.fields)
           if (c.values[f.id] !== undefined)
-            rows.push({ ...base, field: f.id, coder: c.coder, rater: c.coder === AI ? "ai" : "human", kind: "code", value: c.values[f.id], at: c.at, prompt: c.prompt ?? "", current: c.coder === AI ? c.prompt === version : "" });
-      if (u.settled) for (const f of u.fields) if (u.settled.values[f.id] !== undefined) rows.push({ ...base, field: f.id, coder: u.settled.by, rater: "human", kind: "settled", value: u.settled.values[f.id], at: u.settled.at, prompt: "", current: "" });
+            rows.push({ ...base, field: f.id, coder: c.coder, rater: c.coder === AI ? "ai" : "human", kind: "code", value: c.values[f.id], at: c.at, changed: c.changedAt ?? "", prompt: c.prompt ?? "", current: c.coder === AI ? c.prompt === version : "" });
+      if (u.settled) for (const f of u.fields) if (u.settled.values[f.id] !== undefined) rows.push({ ...base, field: f.id, coder: u.settled.by, rater: "human", kind: "settled", value: u.settled.values[f.id], at: u.settled.at, changed: "", prompt: "", current: "" });
     }
   }
   return rows;

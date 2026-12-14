@@ -5,7 +5,7 @@ import { fail, ok, readBody, sameOrigin } from "@/lib/server/http";
 import { limit } from "@/lib/server/limit";
 import { record } from "@/lib/server/events";
 import { saveCode, saveSettled, viewOfTask } from "@/lib/server/coding";
-import { AI, coderKey, gate, mayCode, taskOf } from "@/lib/coding";
+import { AI, coderKey, gate, mayCode, revise, taskOf } from "@/lib/coding";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +21,8 @@ const Body = z.object({
 
 /**
  * Save one colleague's code for a unit, or the team's settled code where two colleagues disagreed. A colleague may
- * change their own code; a unit that takes no more human codes refuses one (lib/coding.ts: mayCode).
+ * change their own code at any time (it keeps when it was first given, so the order of colleagues stays; the log has
+ * the code before, `from`); a unit that takes no more human codes refuses a new one (lib/coding.ts: mayCode).
  */
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return fail(403, "Requests from other sites are not allowed.");
@@ -49,9 +50,11 @@ export async function POST(req: NextRequest) {
     record({ t: "admin_coding_settled", sid: "admin", task: task.id, unit, by: coder, values: clean });
     return ok({ saved: true });
   }
-  const mine = u.human.some((c) => c.coder === coder);
-  if (!mine && !mayCode(u, coder, v.cfg, gate(task, v.units, v.cfg).open)) return fail(409, "This answer needs no more codes.");
-  await saveCode(task.id, unit, coder, clean);
-  record({ t: "admin_coding", sid: "admin", task: task.id, unit, coder, values: clean, changed: mine, cal: u.cal });
+  const prev = u.human.find((c) => c.coder === coder);
+  if (!prev && !mayCode(u, coder, v.cfg, gate(task, v.units, v.cfg).open)) return fail(409, "This answer needs no more codes.");
+  const rec = revise(prev, clean, new Date().toISOString());
+  if (!rec) return ok({ saved: false });
+  await saveCode(task.id, unit, coder, rec);
+  record({ t: "admin_coding", sid: "admin", task: task.id, unit, coder, values: clean, changed: !!prev, ...(prev ? { from: prev.values } : {}), cal: u.cal });
   return ok({ saved: true });
 }

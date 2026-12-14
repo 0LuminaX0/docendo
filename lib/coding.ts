@@ -242,8 +242,23 @@ export const substantial = (a: FieldAgreement) => a.units > 0 && (a.kappa !== nu
 
 // ---------- codes and units ----------
 
-/** One rater's code for one unit; the AI's also carries its reasons and the guidance version it was given. */
-export type CodeRecord = { coder: string; values: Record<string, string>; at: string; prompt?: string; reasons?: Record<string, string> };
+/**
+ * One rater's code for one unit; the AI's also carries its reasons and the guidance version it was given. `at` is when
+ * the coder first coded it, kept through later changes (it orders the colleagues: which two codes count); `changedAt`,
+ * when they last changed it.
+ */
+export type CodeRecord = { coder: string; values: Record<string, string>; at: string; changedAt?: string; prompt?: string; reasons?: Record<string, string> };
+
+/**
+ * A colleague's code as saved: a first code, or a change to their own that keeps when it was first given. Null when
+ * the values are the ones already saved (nothing to write, and no change to record).
+ */
+export function revise(prev: Pick<CodeRecord, "values" | "at"> | undefined, values: Record<string, string>, now: string): { values: Record<string, string>; at: string; changedAt?: string } | null {
+  if (!prev) return { values, at: now };
+  const keys = new Set([...Object.keys(prev.values), ...Object.keys(values)]);
+  if ([...keys].every((k) => prev.values[k] === values[k])) return null;
+  return { values, at: prev.at, changedAt: now };
+}
 /** The team's settled code for a unit two colleagues disagreed on. */
 export type Settled = { by: string; values: Record<string, string>; at: string; note?: string };
 /** A task's setup: who the second rater is, the calibration set (frozen when first made), the AI's guidance. */
