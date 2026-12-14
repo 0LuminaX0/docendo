@@ -536,6 +536,24 @@
    "levene_p": 0.116452
   }
  },
+ "permutation": {
+  "ways": 12870,
+  "as far from 0 as ours": 2050,
+  "of those, exactly as far": 1514
+ },
+ "pairs": {
+  "recursive higher": 39,
+  "equal": 16,
+  "direct higher": 9
+ },
+ "robust": {
+  "centres": [
+   5.0,
+   6.0
+  ],
+  "learners exactly on their centre": 9,
+  "p < .001 on shuffled groups": 0.0585
+ },
  "robust_perm": {
   "16": 0.0586471
  },
