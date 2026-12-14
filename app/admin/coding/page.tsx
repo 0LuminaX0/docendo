@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { requireAdmin } from "@/lib/server/admin";
 import { eventStore } from "@/lib/server/events";
 import { aiAvailable, allViews, coderModel, summaryOf, unitText, type TaskView } from "@/lib/server/coding";
-import { CODER_COOKIE, coderKey, kappaReading, KAPPA_MIN, mayCode, nextFor, promptVersion, type FieldAgreement } from "@/lib/coding";
+import { CODER_COOKIE, coderKey, kappaReading, KAPPA_MIN, mayCode, nextFor, promptVersion, substantial, toReview, type FieldAgreement } from "@/lib/coding";
 import AdminShell from "@/components/admin/AdminShell";
 import CoderName from "@/components/admin/CoderName";
 import AiRater from "@/components/admin/AiRater";
@@ -45,6 +45,22 @@ function AgreeTable({ rows, label }: { rows: FieldAgreement[]; label: string }) 
             <td>{a.units ? kappaReading(a.kappa) : ""}</td>
           </tr>
         ))}
+        {rows.map((a) =>
+          a.outcome && a.units ? (
+            <tr key={`${a.field}-outcome`}>
+              <td>
+                What the declared test uses: <span className="note">{a.outcome.label}</span>
+              </td>
+              <td>{a.units}</td>
+              <td>{pct(a.outcome.agree)}</td>
+              <td>
+                <b>{num(a.outcome.kappa)}</b> {substantial(a) ? <span className="adm-pill ok">✓ ≥ {KAPPA_MIN}</span> : <span className="adm-pill bad">below {KAPPA_MIN}</span>}
+              </td>
+              <td />
+              <td>{kappaReading(a.outcome.kappa)}</td>
+            </tr>
+          ) : null,
+        )}
       </tbody>
     </table>
   );
@@ -77,8 +93,29 @@ function Disagreements({ v }: { v: TaskView }) {
   );
 }
 
+type Todo = { key: string; what: string; detail: string; href: string; button: string };
+
+/** What the team still has to do, in order, each with the button that starts it. */
+function todos(views: TaskView[], coder: string | null): Todo[] {
+  return views.flatMap((v) => {
+    const { task, units, cfg } = v;
+    const { gate: g, open } = summaryOf(v);
+    const s = (n: number) => (n === 1 ? "" : "s");
+    const left = coder ? units.filter((u) => mayCode(u, coder, cfg, g.open) === "needed").length : 0;
+    const review = toReview(task, units);
+    const who = [...new Set(review.map((x) => x.u.human[0]!.coder))].map((c) => c.charAt(0).toUpperCase() + c.slice(1)).join(" and ");
+    return [
+      ...(left ? [{ key: `${task.id}-code`, what: `${task.label}: code ${left} answer${s(left)}`, detail: "On your own, without talking about them first.", href: `/admin/coding/${task.id}`, button: "Start" }] : []),
+      ...(open ? [{ key: `${task.id}-settle`, what: `${task.label}: settle ${open} answer${s(open)}`, detail: "Two of you gave different codes. You see both, and how the AI read it: pick the one you agree on together.", href: `/admin/coding/${task.id}?settle=1`, button: "Settle" }] : []),
+      ...(review.length
+        ? [{ key: `${task.id}-review`, what: `${task.label}: review ${review.length} answer${s(review.length)}`, detail: `For ${who}: the AI read these differently. Keep your code or take the AI's, one by one or all at once. Until then, your own codes count.`, href: `/admin/coding/${task.id}?review=1`, button: "Review" }]
+        : []),
+    ];
+  });
+}
+
 /**
- * Coding the learners' written answers: per task, the second rater (a colleague or the AI), the calibration set and
+ * Coding the learners' written answers: first what is left to do, then per task, the second rater (a colleague or the AI), the calibration set and
  * its agreement, the gate to one rater per answer, the AI's guidance and runs, who has coded how much, the codebook.
  */
 export default async function Page() {
@@ -89,6 +126,7 @@ export default async function Page() {
   const coder = name ? coderKey(name) : null;
   const views = await allViews();
   const available = aiAvailable();
+  const todo = todos(views, coder);
 
   return (
     <AdminShell store={eventStore}>
@@ -107,6 +145,29 @@ export default async function Page() {
       </div>
       <section className="adm-card">
         <CoderName name={name} />
+      </section>
+
+      <section className="adm-card" aria-labelledby="todo">
+        <h2 id="todo">What&apos;s left to do</h2>
+        {todo.length ? (
+          <ol className="cd-todo">
+            {todo.map((t) => (
+              <li key={t.key}>
+                <div>
+                  <b>{t.what}</b>
+                  <p className="note">{t.detail}</p>
+                </div>
+                <Link className="btn primary small" href={t.href}>
+                  {t.button}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="note">
+            Nothing{coder ? "" : " to settle or review; give your name above to see whether there are answers to code"}. The results are on <Link href="/admin/analysis">Analysis</Link>.
+          </p>
+        )}
       </section>
 
       {views.map((v) => {

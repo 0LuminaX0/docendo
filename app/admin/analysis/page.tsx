@@ -66,6 +66,11 @@ function Kappa({ a }: { a: FieldAgreement | undefined }) {
   return (
     <>
       <b>{a.kappa === null ? (a.agree === 1 ? "all the same" : "–") : n2(a.kappa)}</b> <span className="note">on {a.units}</span>
+      {a.outcome ? (
+        <span className="note">
+          , {a.outcome.label}: <b>{a.outcome.kappa === null ? "–" : n2(a.outcome.kappa)}</b>{" "}
+        </span>
+      ) : null}
       <span className={`adm-pill ${substantial(a) ? "ok" : "bad"}`}>{substantial(a) ? "agree" : `below ${KAPPA_MIN}`}</span>
     </>
   );

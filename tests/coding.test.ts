@@ -6,6 +6,7 @@ import {
   gate,
   halfOf,
   humanNeed,
+  KAPPA_MIN,
   mayCode,
   krippendorffAlpha,
   nextFor,
@@ -13,6 +14,7 @@ import {
   promptVersion,
   revise,
   TASKS,
+  toReview,
   unitState,
   type CodeRecord,
   type Pair,
@@ -118,6 +120,35 @@ describe("a colleague and the AI", () => {
     // needed ones come before second opinions
     const part = units.map((u) => unitState(u, u.id === cfg.calibration[0] ? [c("phil", "1", "1")] : [], undefined, cfg));
     expect(mayCode(nextFor(part, "rafael", cfg, false)!, "rafael", cfg, false)).toBe("needed");
+  });
+  it("holds the practice writing to what its declared test uses: explained or not, not Constructive against Interactive", () => {
+    const writing = TASKS.find((t) => t.id === "writing")!;
+    const us = units.map((u) => ({ ...u, fields: writing.fields }));
+    const rec = (coder: string, at: string, mode: string, idea: string, prompt?: string): CodeRecord => ({ coder, at, values: { mode, idea }, ...(prompt ? { prompt } : {}) });
+    const run = (ai: (i: number) => string) =>
+      us.map((u) => {
+        const i = Math.floor(cfg.calibration.indexOf(u.id) / 2); // pairs of positions, so both halves have both codes
+        return unitState(u, i >= 0 ? [rec("phil", "1", i % 2 ? "C" : "A", "correct"), rec(AI, "2", ai(i), "none", v)] : [], undefined, cfg);
+      });
+    // the AI says Interactive wherever the colleague says Constructive, and never agrees on the idea (described only)
+    const g = gate(writing, run((i) => (i % 2 ? "I" : "A")), cfg);
+    const mode = g.agreement.find((a) => a.field === "mode")!;
+    expect(mode.kappa!).toBeLessThan(KAPPA_MIN);
+    expect(mode.outcome!.kappa).toBe(1);
+    expect(g.open).toBe(true);
+    expect(gate(writing, run((i) => (i % 2 ? "A" : "C")), cfg).open).toBe(false);
+  });
+  it("offers a single colleague's codes for review, and keeps the first code for the agreement", () => {
+    const cal = new Set(cfg.calibration);
+    const run = (settled?: { by: string; at: string; values: Record<string, string> }) =>
+      units.map((u) => unitState(u, cal.has(u.id) ? [c("phil", "1", "0"), c(AI, "2", u.id === cfg.calibration[0] ? "2" : "0", v)] : [], u.id === cfg.calibration[0] ? settled : undefined, cfg));
+    expect(toReview(reasons, run()).map((x) => x.u.id)).toEqual([cfg.calibration[0]]);
+    const done = run({ by: "phil", at: "3", values: { score: "2" } });
+    expect(toReview(reasons, done)).toEqual([]);
+    const one = done.find((u) => u.id === cfg.calibration[0])!;
+    expect([one.final.score, one.reference.score]).toEqual(["2", "0"]);
+    // not while the calibration set is still being coded
+    expect(toReview(reasons, run().map((u) => (u.id === cfg.calibration[1] ? unitState(u, [], undefined, cfg) : u)))).toEqual([]);
   });
   it("doesn't count AI codes from older guidance, and an AI code outside the calibration set is final", () => {
     const u = units.find((x) => !cfg.calibration.includes(x.id))!;

@@ -60,6 +60,15 @@ def panel_rows() -> list[dict]:
     return pd.read_csv(fs[-1], dtype=str, keep_default_na=False).to_dict("records") if fs else []
 
 
+def panel_ai() -> dict[str, dict]:
+    """The AI's codes from the admin panel, with the current guidance only: the ones its final codes use."""
+    out: dict[str, dict] = {}
+    for r in panel_rows():
+        if r["rater"] == "ai" and r["kind"] == "code" and r["current"].lower() == "true":
+            out.setdefault(r["unit"], {"codes": {}})["codes"][r["field"]] = r["value"]
+    return out
+
+
 def settled() -> dict[str, dict]:
     """{unit: {field: code}}: what the team decided where two colleagues differed."""
     f = DIR / "settled.json"
@@ -101,9 +110,10 @@ def agreement(raters: dict[str, dict], units: set[str] | None = None) -> pd.Data
 
 def final_codes() -> pd.DataFrame:
     """One code per answer and field, and where it comes from: settled by the team, else the colleagues' shared code, else
-    the AI's (provisional until the colleagues' kappa with it is at least .61). Two AI runs that differ: run 1 stands,
-    marked, unless a third look settled it (data/coding/blind/tiebreak.json)."""
-    hum, ai, done = human_codes(), ai_codes(), settled()
+    the AI's (provisional until the colleagues' kappa with it is at least .61): the admin panel's if its coding.csv is
+    here, else the two offline runs. Two runs that differ: run 1 stands, marked, unless a third look settled it
+    (data/coding/blind/tiebreak.json)."""
+    hum, ai, panel, done = human_codes(), ai_codes(), panel_ai(), settled()
     tie = DIR / "blind" / "tiebreak.json"
     tb = json.loads(tie.read_text(encoding="utf-8")) if tie.exists() else {}
     rows = []
@@ -118,6 +128,8 @@ def final_codes() -> pd.DataFrame:
                     v, src = h[0], "human"
                 elif h:
                     v, src = Counter(h).most_common(1)[0][0] if len(h) > 2 else None, "open"
+                elif f in panel.get(u["id"], {}).get("codes", {}):
+                    v, src = panel[u["id"]]["codes"][f], "AI, checked"
                 elif a and len(set(a)) == 1:
                     v, src = a[0], "AI, both runs"
                 elif a:
@@ -197,7 +209,7 @@ def check(n: int) -> None:
     if not hum:
         print(f"Nobody has coded round {n} yet: put the saved files into data/coding/codes/.")
         return
-    raters = {**hum, "Claude": ai["AI 1"]}
+    raters = {**hum, "Claude": panel_ai() or ai["AI 1"]}
     a = agreement(raters, ids)
     a["enough (.61)"] = np.where(a.kappa.isna(), a["same code"].eq(1), a.kappa >= KAPPA_MIN)
     print(a.round(2).to_string(index=False))

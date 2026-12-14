@@ -5,10 +5,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { requireAdmin } from "@/lib/server/admin";
 import { eventStore } from "@/lib/server/events";
 import { answerOf, itemOf, viewOfTask, type Unit } from "@/lib/server/coding";
-import { CODER_COOKIE, coderKey, firstTwo, gate, mayCode, nextFor, taskOf, type CodeRecord, type Task, type UnitState } from "@/lib/coding";
+import { CODER_COOKIE, coderKey, firstTwo, gate, mayCode, nextFor, taskOf, toReview, type CodeRecord, type Field, type Task, type UnitState } from "@/lib/coding";
 import AdminShell from "@/components/admin/AdminShell";
 import CoderName from "@/components/admin/CoderName";
 import CodeUnit from "@/components/admin/CodeUnit";
+import ReviewCodes, { type ReviewRow } from "@/components/admin/ReviewCodes";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Docendo: coding", robots: { index: false, follow: false } };
@@ -187,7 +188,7 @@ function MyCodes({ task, list, all, items, item, coder, href }: { task: Task; li
 /**
  * One unit at a time: the next answer this colleague should code (the calibration set first), or `?unit=` to look at
  * one of theirs again; with `?settle=1`, the next calibration answer two colleagues disagreed on. `?mine=1`: the
- * colleague's own codes as a list (`&item=` one item's), and with `&unit=` one of them to change, then on to the next.
+ * colleague's own codes as a list (`?review=1`: those the AI read differently, to keep or to take the AI's) (`&item=` one item's), and with `&unit=` one of them to change, then on to the next.
  */
 export default async function Page({ params, searchParams }: { params: Promise<{ task: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   await requireAdmin();
@@ -201,7 +202,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { cfg, units } = await viewOfTask(task);
   const open = gate(task, units, cfg).open;
   const settle = q.settle === "1";
-  const browsing = q.mine === "1" && !settle;
+  const reviewing = q.review === "1" && !settle;
+  const browsing = q.mine === "1" && !settle && !reviewing;
 
   const head = (
     <div className="adm-head">
@@ -211,7 +213,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </Link>
         <h1>
           {task.label}
-          {settle ? ": settling" : browsing ? ": your codes" : ""}
+          {settle ? ": settling" : reviewing ? ": your codes and the AI's" : browsing ? ": your codes" : ""}
         </h1>
       </div>
     </div>
@@ -253,6 +255,33 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <MyCodes task={task} list={myList} all={myAll.length} items={items} item={item} coder={coder} href={mineHref} />
       </AdminShell>
     );
+
+  if (reviewing) {
+    const label = (f: Field, v: string) => f.codes.find((c) => c.value === v)?.label ?? v;
+    const rows: ReviewRow[] = toReview(task, units)
+      .filter(({ u }) => u.human[0]!.coder === coder)
+      .flatMap(({ u, fields }) =>
+        fields.map((f) => {
+          const [m, a] = [u.reference[f.id]!, u.ai!.values[f.id]!];
+          return { unit: u.id, field: f.id, label: f.label, context: u.group || task.label, answer: answerOf(u.view), mine: { value: m, label: label(f, m) }, ai: { value: a, label: label(f, a), why: u.ai!.reasons?.[f.id] ?? "" } };
+        }),
+      );
+    return (
+      <AdminShell store={eventStore}>
+        {head}
+        <section className="adm-card">
+          <CoderName name={name} />
+          <p className="note">
+            {rows.length
+              ? "The AI read these differently from you. Take its code where it convinces you, keep yours where it doesn't. What you choose counts in the results; the agreement (κ) keeps the codes you gave first."
+              : "Nothing to review under this name: everything is decided, or a colleague coded it."}{" "}
+            <Link href="/admin/coding">Back to Coding</Link>
+          </p>
+        </section>
+        {rows.length > 0 && <ReviewCodes task={task.id} coder={name!} rows={rows} />}
+      </AdminShell>
+    );
+  }
 
   let u: UnitState<Unit> | null | undefined;
   if (settle) u = asked?.open.length ? asked : units.find((x) => x.open.length);
@@ -351,7 +380,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             coder={name!}
             fields={u.fields}
             initial={settle ? {} : (own?.values ?? {})}
-            settle={settle ? { open: u.open, codes: firstTwo(u.human).map((c) => ({ coder: c.coder, values: c.values })) } : undefined}
+            settle={settle ? { open: u.open, codes: firstTwo(u.human).map((c) => ({ coder: c.coder, values: c.values })), ai: u.ai && { values: u.ai.values, reasons: u.ai.reasons } } : undefined}
             {...(browsing ? { after: after ? mineHref(after.id) : mineHref(), label: after ? "Save and next" : "Save and back to your codes" } : {})}
           />
           <details className="cd-book">

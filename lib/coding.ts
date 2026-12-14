@@ -18,6 +18,14 @@ export type Field = {
   /** an ordered scale (the reason scores): weighted κ and ordinal α; otherwise categories, nominal */
   ordinal?: boolean;
   codes: Code[];
+  /**
+   * The groups of codes the declared test tells apart, when it needs less than the whole scale (2026-12-14). H3 counts
+   * problems with Constructive or Interactive writing, so which of the two it was can't change the result: the raters
+   * must agree on these groups, and κ over every code is shown beside it.
+   */
+  outcome?: { label: string; groups: string[][] };
+  /** described only, in no declared test: its κ is shown, and doesn't hold the rest back */
+  described?: boolean;
   /** only for units that have this part (the recursive condition's question about calling Kai's answer) */
   needs?: string;
 };
@@ -57,6 +65,7 @@ export const TASKS: Task[] = [
       {
         id: "mode",
         label: "Engagement (ICAP)",
+        outcome: { label: "explains (Constructive or Interactive) or not", groups: [["P", "A"], ["C", "I"]] },
         codes: [
           { value: "P", label: "Passive: no content", desc: "Nothing about the problem: filler, a stray letter, off task, or only blame or feeling (“stupid mistake”)." },
           {
@@ -79,6 +88,7 @@ export const TASKS: Task[] = [
       {
         id: "idea",
         label: "The idea it states",
+        described: true,
         codes: [
           { value: "correct", label: "A correct rule or reason", desc: "Every rule or reason it states about the strategies is right (an arithmetic slip doesn't count against it)." },
           { value: "wrong", label: "A wrong rule or reason", desc: "States at least one wrong rule or reason (a misconception), even beside correct ones. E.g. “after a bad start greedy stops and the average doesn't change”." },
@@ -221,7 +231,7 @@ export function krippendorffAlpha(units: string[][], categories: string[], level
 /** Landis and Koch's (1977) words for a κ. */
 export const kappaReading = (k: number | null) => (k === null ? "undefined" : k > 0.8 ? "almost perfect" : k > 0.6 ? "substantial" : k > 0.4 ? "moderate" : k > 0.2 ? "fair" : k > 0 ? "slight" : "none");
 
-export type FieldAgreement = { field: string; label: string; units: number; agree: number | null; kappa: number | null; alpha: number | null; weighted: boolean };
+export type FieldAgreement = { field: string; label: string; units: number; agree: number | null; kappa: number | null; alpha: number | null; weighted: boolean; outcome?: { label: string; agree: number | null; kappa: number | null } };
 
 /** κ, α and plain agreement for one field over pairs of codes (and every code of each unit, for α). */
 export function fieldAgreement(f: Field, pairs: Pair[], all: string[][] = pairs): FieldAgreement {
@@ -234,11 +244,24 @@ export function fieldAgreement(f: Field, pairs: Pair[], all: string[][] = pairs)
     kappa: cohenKappa(pairs, cats, f.ordinal ? "quadratic" : "none"),
     alpha: krippendorffAlpha(all, cats, f.ordinal ? "ordinal" : "nominal"),
     weighted: !!f.ordinal,
+    ...(f.outcome ? { outcome: outcomeAgreement(f.outcome, pairs) } : {}),
   };
 }
 
-/** Substantial: κ ≥ .61, or every pair agreeing where κ is undefined (one code used throughout). */
-export const substantial = (a: FieldAgreement) => a.units > 0 && (a.kappa !== null ? a.kappa >= KAPPA_MIN : a.agree === 1);
+/** Agreement on the groups of codes the declared test tells apart. */
+function outcomeAgreement({ label, groups }: NonNullable<Field["outcome"]>, pairs: Pair[]) {
+  const group = (v: string) => String(groups.findIndex((g) => g.includes(v)));
+  const p = pairs.map(([a, b]): Pair => [group(a), group(b)]);
+  return { label, agree: p.length ? p.filter(([a, b]) => a === b).length / p.length : null, kappa: cohenKappa(p, groups.map((_, i) => String(i))) };
+}
+
+/** Substantial: κ ≥ .61 on what the declared test tells apart, or every pair agreeing where κ is undefined (one code used throughout). */
+export const substantial = (a: FieldAgreement) => {
+  const { kappa, agree } = a.outcome ?? a;
+  return a.units > 0 && (kappa !== null ? kappa >= KAPPA_MIN : agree === 1);
+};
+/** The fields that hold the rest back: too little agreement, and not described only. */
+const weakOf = (task: Task, agreement: FieldAgreement[]) => agreement.filter((a) => a.units && !task.fields.find((f) => f.id === a.field)?.described && !substantial(a));
 
 // ---------- codes and units ----------
 
@@ -259,7 +282,7 @@ export function revise(prev: Pick<CodeRecord, "values" | "at"> | undefined, valu
   if ([...keys].every((k) => prev.values[k] === values[k])) return null;
   return { values, at: prev.at, changedAt: now };
 }
-/** The team's settled code for a unit two colleagues disagreed on. */
+/** The team's settled code for a unit two colleagues disagreed on, or one colleague's code reviewed beside the AI's. */
 export type Settled = { by: string; values: Record<string, string>; at: string; note?: string };
 /** A task's setup: who the second rater is, the calibration set (frozen when first made), the AI's guidance. */
 export type TaskConfig = { second: Second; calibration: string[]; guidance: string; guidanceAt?: string; guidanceBy?: string };
@@ -343,7 +366,8 @@ export function unitState<U extends UnitCore>(u: U, codes: CodeRecord[], settled
   const open = two.length >= 2 ? u.fields.filter((f) => reference[f.id] === null).map((f) => f.id) : [];
   const cal = cfg.calibration.includes(u.id);
   const final: Record<string, string | null> = {};
-  for (const f of u.fields) final[f.id] = human.length ? reference[f.id]! : !cal && aiCode ? (aiCode.values[f.id] ?? null) : null;
+  // a code reviewed beside the AI's is final, and the agreement keeps the one given before (reference)
+  for (const f of u.fields) final[f.id] = human.length ? (two.length === 1 ? (settled?.values[f.id] ?? null) : null) ?? reference[f.id]! : !cal && aiCode ? (aiCode.values[f.id] ?? null) : null;
   return {
     ...u,
     cal,
@@ -355,6 +379,20 @@ export function unitState<U extends UnitCore>(u: U, codes: CodeRecord[], settled
     final,
     open,
   };
+}
+
+/**
+ * The fields of a unit to review: one colleague coded it, the AI (current guidance) read it differently, and nobody has
+ * decided yet. Only for fields in a declared test, and only once the calibration set is coded by both, so that no one
+ * sees the AI's codes before giving their own.
+ */
+export function toReview<U extends UnitCore>(task: Task, units: UnitState<U>[]): { u: UnitState<U>; fields: Field[] }[] {
+  if (units.some((u) => u.cal && (!u.human.length || !u.ai))) return [];
+  const declared = new Set(task.fields.filter((f) => !f.described).map((f) => f.id));
+  return units
+    .filter((u) => u.human.length === 1 && u.ai)
+    .map((u) => ({ u, fields: u.fields.filter((f) => declared.has(f.id) && u.reference[f.id] && u.ai!.values[f.id] && u.reference[f.id] !== u.ai!.values[f.id] && u.settled?.values[f.id] === undefined) }))
+    .filter((x) => x.fields.length);
 }
 
 /** Colleague against colleague: the first two human codes of every calibration unit coded twice. */
@@ -423,7 +461,7 @@ export function gate(task: Task, units: UnitState[], cfg: TaskConfig): Gate {
     const missing = cal.filter((u) => firstTwo(u.human).length < 2).length;
     const agreement = humanAgreement(task, units);
     if (missing) return { open: false, why: `${missing} of ${cal.length} calibration answers still need two colleagues' codes.`, agreement };
-    const weak = agreement.filter((a) => a.units && !substantial(a));
+    const weak = weakOf(task, agreement);
     if (weak.length) return { open: false, why: `Below κ ${KAPPA_MIN} on ${weak.map((a) => a.label).join(", ")}: sharpen the codebook together, recode the calibration set, then go on.`, agreement };
     return { open: true, why: "Two colleagues agree substantially on the calibration set: one code per answer from here.", agreement };
   }
@@ -432,7 +470,7 @@ export function gate(task: Task, units: UnitState[], cfg: TaskConfig): Gate {
   if (missing) return { open: false, why: `${missing} of ${cal.length} calibration answers still need a colleague's code.`, agreement };
   const noAi = cal.filter((u) => !u.ai).length;
   if (noAi) return { open: false, why: `The AI hasn't coded ${noAi} calibration answers with the current guidance yet.`, agreement };
-  const weak = agreement.filter((a) => a.units && !substantial(a));
+  const weak = weakOf(task, agreement);
   if (weak.length) return { open: false, why: `The AI is below κ ${KAPPA_MIN} on the held-out half for ${weak.map((a) => a.label).join(", ")}: improve its guidance from the tuning half and run it again.`, agreement };
   return { open: true, why: "The AI agrees substantially with your codes on the held-out half: it may code the rest.", agreement };
 }

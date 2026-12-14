@@ -10,8 +10,8 @@ type Other = { coder: string; values: Record<string, string> };
 /**
  * The codes for one unit: a choice per field, then Save, which goes on to the next unit (or `after`: going through
  * one's own codes, the next of them). A code of one's own starts from what was saved, and saving it unchanged writes
- * nothing. Settling: only the fields the two coders disagreed on, with each one's code marked, and a note on what the
- * team decided. Scores (0, 1, 2) can be typed as keys, and Enter saves. The page keys it by unit, so each unit starts
+ * nothing. Settling: only the fields the two coders disagreed on, with each one's code and the AI's marked, the AI's
+ * reason, and a note on what the team decided. Scores (0, 1, 2) can be typed as keys, and Enter saves. The page keys it by unit, so each unit starts
  * fresh.
  */
 export default function CodeUnit({
@@ -29,7 +29,7 @@ export default function CodeUnit({
   coder: string;
   fields: Field[];
   initial: Record<string, string>;
-  settle?: { open: string[]; codes: Other[] };
+  settle?: { open: string[]; codes: Other[]; ai?: { values: Record<string, string>; reasons?: Record<string, string> } };
   after?: string;
   label?: string;
 }) {
@@ -83,7 +83,7 @@ export default function CodeUnit({
           <legend>{f.label}</legend>
           <div className="cd-codes">
             {f.codes.map((c) => {
-              const by = settle?.codes.filter((o) => o.values[f.id] === c.value).map((o) => o.coder) ?? [];
+              const by = settle ? [...settle.codes.filter((o) => o.values[f.id] === c.value).map((o) => o.coder), ...(settle.ai?.values[f.id] === c.value ? ["the AI"] : [])] : [];
               return (
                 <button key={c.value} type="button" className="cd-code" aria-pressed={values[f.id] === c.value} onClick={() => setValues((v) => ({ ...v, [f.id]: c.value }))}>
                   <span className="cd-code-h">
@@ -100,6 +100,7 @@ export default function CodeUnit({
               );
             })}
           </div>
+          {settle?.ai?.reasons?.[f.id] && <p className="note">The AI&apos;s reason: “{settle.ai.reasons[f.id]}”</p>}
         </fieldset>
       ))}
       {settle && <input className="input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="What the team decided, and why (optional)" aria-label="Note on the settled code" />}
