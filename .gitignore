@@ -23,6 +23,7 @@ CLAUDE.local.md
 # the slides are published as a PDF
 /presentation/*
 !/presentation/Docendo_presentation_public.pdf
+!/presentation/Docendo_presentation_v2.pdf
 
 # analysis environment (uv venv analysis/.venv && uv pip install -r analysis/requirements.txt)
 analysis/.venv/
