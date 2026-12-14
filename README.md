@@ -123,7 +123,7 @@ Docendo replicates a classic finding with a modern tutee. Okita and Schwartz (20
 
 Here both groups watch the same lesson and teach Kai the same way. Only the practice differs: one group solves the problems themselves (direct feedback), the other watches Kai solve them from what it was taught (recursive feedback). The final test compares the two. Each participant's access code assigns their group, in balanced blocks.
 
-**Results.** The analysis is in [analysis/](analysis/README.md): a notebook that reruns from the exported data. The written answers still have to be coded by a person.
+**Results.** The [report](report/Group_G_Team_Docendo_analysis-report.pdf) explains the analysis step by step, and the notebooks behind it are in [analysis/](analysis/README.md). The written answers have so far been coded by an AI only, so every number that rests on them is provisional. The slides are in [presentation/](presentation/Docendo_presentation_public.pdf).
 
 ## Run it yourself
 
@@ -188,7 +188,7 @@ Built with Next.js 16, React 19, TypeScript and zod. Models run through OpenRout
 
 ## Credits
 
-Made for CS-411 Digital Education at EPFL by Andrii Negrub, Phil Gustke and Rafael Cruz. The milestone report is in [report/](report).
+Made for CS-411 Digital Education at EPFL by Andrii Negrub, Phil Gustke and Rafael Cruz. The reports are in [report/](report).
 
 Lesson videos by [ritvikmath](https://www.youtube.com/@ritvikmath) and [DataMListic](https://www.youtube.com/@datamlistic). The map of ideas also draws on Sutton & Barto, *Reinforcement Learning: An Introduction* (ch. 2), and Slivkins, *Introduction to Multi-Armed Bandits* (ch. 1).
 

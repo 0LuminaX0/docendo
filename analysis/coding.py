@@ -223,9 +223,9 @@ def check(n: int) -> None:
 
 
 def status() -> None:
-    """The next step, for a person or their agent."""
+    """The next step of the coding."""
     if not (DIR / "units.json").exists():
-        print("NEXT: data/coding/ isn't on this computer. It is not in the repository (learners' words).")
+        print("NEXT: data/coding/ isn't on this computer. It is not in the repository, because it holds learners' words.")
         return
     tasks, hum = load(), human_codes()
     size = {n: {(u["id"], f) for t in tasks for u in t["units"] if u["half"] == HALF[n] for f in u["fields"]} for n in HALF}

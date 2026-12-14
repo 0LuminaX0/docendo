@@ -40,7 +40,7 @@ export default function CoderName({ name }: { name: string | null }) {
     >
       <label>
         Your name <span className="note">(the same each time: it is how your codes are kept apart from your colleagues&apos;)</span>
-        <input className="input" value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} placeholder="e.g. Phil" autoFocus />
+        <input className="input" value={value} maxLength={40} onChange={(e) => setValue(e.target.value)} placeholder="e.g. Alex" autoFocus />
       </label>
       <button className="btn small" type="submit" disabled={!value.trim()}>
         Start coding

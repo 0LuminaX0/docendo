@@ -80,7 +80,7 @@ await p.$eval(".debug-skip", (b) => b.click()); // to chapter 3
 await wait(800);
 await skip("/teach");
 
-// 3. teach Kai: answers to its questions in a learner's own words (greedy taught the way a pilot learner did)
+// 3. teach Kai: answers to its questions in a learner's own words (greedy taught only in part)
 await p.waitForSelector("#msg");
 const say = [
   "Each round you pick one of a few options, like a food truck for lunch. Each one gives a random result around its own average, which you don't know, and you only see the result of the one you picked.",

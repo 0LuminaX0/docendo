@@ -391,7 +391,7 @@ describe("the setup Kai knows from the slides (given facts)", () => {
 import { reactPrompt } from "../engine/tutor/writer";
 
 describe("Kai's reaction before its next question", () => {
-  it("sees only what the latest message added, so it can't say an old note back (a pilot learner heard greedy's rule again before each bonus question)", () => {
+  it("sees only what the latest message added, so it can't say an old note back", () => {
     const s: State = {
       ...initialState(bundle),
       turn: 3,

@@ -143,7 +143,7 @@ export function reactPrompt(bundle: Bundle, state: State, kind: Reaction, histor
     {
       role: "user" as const,
       // only what the latest message added (2026-11-13): with the whole notebook Kai sometimes said an old note back
-      // before a new question (a pilot learner heard greedy's rule again before each bonus question)
+      // before a new question (greedy's rule came again before each bonus question)
       content:
         `WHAT YOU JUST WROTE DOWN FROM THEIR LATEST MESSAGE:\n${notebookLines(bundle, state, state.turn)}\n\nCONVERSATION SO FAR:\n${recent}\n\nHOW YOU FEEL: ${FEELS[mood]}\n\nINSTRUCTION: ${REACT[kind]}` +
         (next ? `\n\n(Your next question is added after your line. Don't lead up to it or hint at what it asks.)` : "") +

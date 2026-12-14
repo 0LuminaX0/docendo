@@ -9,7 +9,7 @@ const chrome = process.env.CHROME_PATH ?? { darwin: "/Applications/Google Chrome
 const args = process.argv.slice(2);
 const web = args.includes("--web");
 const name = args.find((a) => !a.startsWith("--")) ?? "m4";
-const titles = { m3: "M3 project description", m4: "M4 research plan", "m4-info": "Participant information", "m4-info2": "Take part in our study", "form-b": "Post-test form B, 6 November 2026" };
+const titles = { m3: "M3 project description", m4: "M4 research plan", "m4-info": "Participant information", "m4-info2": "Take part in our study" };
 // the website's copies (the file name is what a participant's download is called; topics/<slug>/copy.json's infoSheet links it)
 const webFiles = { "m4-info": "public/docendo-participant-information.pdf" };
 if (web && !webFiles[name]) throw new Error(`${name} has no copy for the website (webFiles in report/render.mjs)`);
