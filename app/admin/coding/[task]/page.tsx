@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { requireAdmin } from "@/lib/server/admin";
 import { eventStore } from "@/lib/server/events";
-import { viewOfTask, type Unit } from "@/lib/server/coding";
-import { CODER_COOKIE, coderKey, firstTwo, gate, humanNeed, nextFor, taskOf, type UnitState } from "@/lib/coding";
+import { answerOf, itemOf, viewOfTask, type Unit } from "@/lib/server/coding";
+import { CODER_COOKIE, coderKey, firstTwo, gate, humanNeed, nextFor, taskOf, type CodeRecord, type Task, type UnitState } from "@/lib/coding";
 import AdminShell from "@/components/admin/AdminShell";
 import CoderName from "@/components/admin/CoderName";
 import CodeUnit from "@/components/admin/CodeUnit";
@@ -112,9 +112,82 @@ function View({ u }: { u: UnitState<Unit> }) {
   );
 }
 
+const day = (iso: string) => iso.slice(0, 10);
+const cut = (s: string, n = 180) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s);
+
+/** When the coder gave a code, and last changed it. */
+const codedWhen = (c: CodeRecord) => `${day(c.at)}${c.changedAt ? `, changed ${day(c.changedAt)}` : ""}`;
+
+/** A colleague's own codes in this task, in coding order, to look at again and change: nobody else's are shown. */
+function MyCodes({ task, list, all, items, item, coder, href }: { task: Task; list: UnitState<Unit>[]; all: number; items: [string, string][]; item: string | null; coder: string; href: (unit?: string, item?: string | null) => string }) {
+  const grouped = items.length > 0;
+  return (
+    <>
+      {items.length > 1 && (
+        <p className="adm-filters cd-items">
+          <Link className="adm-filter" href={href(undefined, null)} aria-current={item ? undefined : "page"}>
+            All ({all})
+          </Link>
+          {items.map(([id, title]) => (
+            <Link key={id} className="adm-filter" href={href(undefined, id)} aria-current={item === id ? "page" : undefined}>
+              {title}
+            </Link>
+          ))}
+        </p>
+      )}
+      <section className="adm-card">
+        {!list.length ? (
+          <p className="note">You haven&apos;t coded any {task.unit}s here yet.</p>
+        ) : (
+          <table className="adm-table cd-mine">
+              <thead>
+                <tr>
+                  {grouped && <th>{task.id === "reasons" ? "Item" : "Problem"}</th>}
+                  <th>Answer</th>
+                  {task.fields.map((f) => (
+                    <th key={f.id}>{f.label}</th>
+                  ))}
+                  <th>Coded</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((u) => {
+                  const c = u.human.find((x) => x.coder === coder)!;
+                  return (
+                    <tr key={u.id}>
+                      {grouped && (
+                        <td>
+                          {u.group}
+                          {u.cal && <span className="adm-pill">calibration</span>}
+                        </td>
+                      )}
+                      <td className="wrap">{cut(answerOf(u.view)) || <span className="note">nothing written</span>}</td>
+                      {task.fields.map((f) => {
+                        const v = c.values[f.id];
+                        return <td key={f.id}>{v === undefined ? <span className="note">–</span> : <b>{f.codes.find((x) => x.value === v)?.label ?? v}</b>}</td>;
+                      })}
+                      <td className="note">{codedWhen(c)}</td>
+                      <td>
+                        <Link className="btn ghost small" href={href(u.id)}>
+                          Change
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+        )}
+      </section>
+    </>
+  );
+}
+
 /**
  * One unit at a time: the next answer this colleague should code (the calibration set first), or `?unit=` to look at
- * one of theirs again; with `?settle=1`, the next calibration answer two colleagues disagreed on.
+ * one of theirs again; with `?settle=1`, the next calibration answer two colleagues disagreed on. `?mine=1`: the
+ * colleague's own codes as a list (`&item=` one item's), and with `&unit=` one of them to change, then on to the next.
  */
 export default async function Page({ params, searchParams }: { params: Promise<{ task: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   await requireAdmin();
@@ -128,6 +201,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { cfg, units } = await viewOfTask(task);
   const open = gate(task, units, cfg).open;
   const settle = q.settle === "1";
+  const browsing = q.mine === "1" && !settle;
 
   const head = (
     <div className="adm-head">
@@ -137,7 +211,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </Link>
         <h1>
           {task.label}
-          {settle ? ": settling" : ""}
+          {settle ? ": settling" : browsing ? ": your codes" : ""}
         </h1>
       </div>
     </div>
@@ -156,13 +230,43 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     .flatMap((u) => u.human.filter((c) => c.coder === coder).map((c) => ({ unit: u.id, at: c.at })))
     .sort((a, b) => a.at.localeCompare(b.at));
   const asked = q.unit ? units.find((u) => u.id === q.unit) : undefined;
+
+  // the colleague's own codes, in coding order (item by item), optionally one item's
+  const myAll = units.filter((x) => x.human.some((c) => c.coder === coder));
+  const items = [...new Map(myAll.map((x) => [itemOf(x.view), x.group] as [string, string])).entries()].filter(([id]) => id);
+  const item = q.item && items.some(([id]) => id === q.item) ? q.item : null;
+  const myList = item ? myAll.filter((x) => itemOf(x.view) === item) : myAll;
+  const mineHref = (unit?: string, it: string | null = item) => `/admin/coding/${task.id}?mine=1${it ? `&item=${encodeURIComponent(it)}` : ""}${unit ? `&unit=${unit}` : ""}`;
+  const allMine = (text: string) => (myAll.length ? <Link href={mineHref(undefined, null)}>{text}</Link> : null);
+
+  if (browsing && !(asked && myList.includes(asked)))
+    return (
+      <AdminShell store={eventStore}>
+        {head}
+        <section className="adm-card">
+          <CoderName name={name} />
+          <p className="note">
+            Every {task.unit} you have coded here, item by item, with your code: change any of them at any time. Only your own codes are shown, never a colleague&apos;s or the AI&apos;s.{" "}
+            <Link href={`/admin/coding/${task.id}`}>Back to coding</Link>
+          </p>
+        </section>
+        <MyCodes task={task} list={myList} all={myAll.length} items={items} item={item} coder={coder} href={mineHref} />
+      </AdminShell>
+    );
+
   let u: UnitState<Unit> | null | undefined;
   if (settle) u = asked?.open.length ? asked : units.find((x) => x.open.length);
+  else if (browsing) u = asked;
   else u = asked && (asked.human.some((c) => c.coder === coder) || humanNeed(asked, cfg, open) > 0) ? asked : nextFor(units, coder, cfg, open);
   const left = units.filter((x) => humanNeed(x, cfg, open) > 0 && !x.human.some((c) => c.coder === coder)).length;
   const at = u ? mine.findIndex((m) => m.unit === u.id) : -1;
   const prev = at > 0 ? mine[at - 1] : at < 0 ? mine.at(-1) : undefined;
   const toSettle = units.filter((x) => x.open.length).length;
+  const own = u && !settle ? u.human.find((c) => c.coder === coder) : undefined;
+  // going through one's own codes: where this one is in the list, and the ones either side
+  const pos = browsing && u ? myList.indexOf(u) : -1;
+  const before = pos > 0 ? myList[pos - 1] : undefined;
+  const after = pos >= 0 ? myList[pos + 1] : undefined;
 
   return (
     <AdminShell store={eventStore}>
@@ -170,11 +274,39 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <section className="adm-card">
         <CoderName name={name} />
         <p className="note">
-          {settle
-            ? `${toSettle} disagreement${toSettle === 1 ? "" : "s"} left to settle. Settle them together: talk each one through, then pick the code you agree on.`
-            : `You have coded ${mine.length} ${task.unit}${mine.length === 1 ? "" : "s"} here; ${left} waiting for you${open ? "" : " in the calibration set"}. You never see anyone else's code.`}{" "}
-          {!settle && prev && <Link href={`/admin/coding/${task.id}?unit=${prev.unit}`}>Back to your previous one</Link>}
+          {settle ? (
+            `${toSettle} disagreement${toSettle === 1 ? "" : "s"} left to settle. Settle them together: talk each one through, then pick the code you agree on.`
+          ) : browsing ? (
+            <>
+              Your code {pos + 1} of {myList.length}
+              {item ? ` on ${items.find(([id]) => id === item)?.[1] ?? item}` : ""}, given {own ? codedWhen(own) : ""}. Change it and save, or move on without changing it.
+            </>
+          ) : (
+            <>
+              {`You have coded ${mine.length} ${task.unit}${mine.length === 1 ? "" : "s"} here; ${left} waiting for you${open ? "" : " in the calibration set"}. You never see anyone else's code.`}{" "}
+              {prev && <Link href={`/admin/coding/${task.id}?unit=${prev.unit}`}>Back to your previous one</Link>}
+              {prev && myAll.length > 0 && ", or "}
+              {allMine(prev ? "see and change all your codes" : "See and change your codes")}
+            </>
+          )}
         </p>
+        {browsing && (
+          <p className="adm-actions cd-steps-nav">
+            {before && (
+              <Link className="btn ghost small" href={mineHref(before.id)}>
+                <ArrowLeft size={14} aria-hidden="true" /> Previous
+              </Link>
+            )}
+            {after && (
+              <Link className="btn ghost small" href={mineHref(after.id)}>
+                Next <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
+            <Link className="btn ghost small" href={mineHref()}>
+              All your codes
+            </Link>
+          </p>
+        )}
       </section>
       {!u ? (
         <section className="adm-card">
@@ -187,9 +319,16 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                   ? "You have coded the calibration set. Next: run the AI on it and compare (Coding page); the rest opens once it agrees."
                   : "You have coded the calibration set; the rest opens once two colleagues agree substantially on it."}
           </p>
-          <Link className="btn ghost small" href="/admin/coding">
-            Back to Coding
-          </Link>
+          <p className="adm-actions">
+            <Link className="btn ghost small" href="/admin/coding">
+              Back to Coding
+            </Link>
+            {!settle && myAll.length > 0 && (
+              <Link className="btn ghost small" href={mineHref(undefined, null)}>
+                Your codes ({myAll.length})
+              </Link>
+            )}
+          </p>
         </section>
       ) : (
         <section className="adm-card cd-unit">
@@ -205,13 +344,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             </p>
           )}
           <CodeUnit
-            key={`${u.id}:${settle ? "settle" : "code"}`}
+            key={`${u.id}:${settle ? "settle" : browsing ? "mine" : "code"}`}
             task={task.id}
             unit={u.id}
             coder={name!}
             fields={u.fields}
-            initial={settle ? {} : (u.human.find((c) => c.coder === coder)?.values ?? {})}
+            initial={settle ? {} : (own?.values ?? {})}
             settle={settle ? { open: u.open, codes: firstTwo(u.human).map((c) => ({ coder: c.coder, values: c.values })) } : undefined}
+            {...(browsing ? { after: after ? mineHref(after.id) : mineHref(), label: after ? "Save and next" : "Save and back to your codes" } : {})}
           />
           <details className="cd-book">
             <summary>How to code</summary>

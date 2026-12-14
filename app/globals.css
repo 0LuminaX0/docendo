@@ -1404,6 +1404,11 @@ textarea.dictating::placeholder { color: transparent; }
 .cd-guidance textarea { width: 100%; font: 400 14px/1.5 var(--font-body), sans-serif; resize: vertical; }
 .cd-dis { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 14px; }
 .cd-dis li { border-top: 1px solid var(--rule); padding-top: 10px; }
+.cd-items { margin: 0; flex-wrap: wrap; }
+.cd-steps-nav { margin: 10px 0 0; align-items: center; }
+.cd-steps-nav svg { vertical-align: -2px; }
+.cd-mine td.wrap { min-width: 320px; max-width: 620px; line-height: 1.45; }
+.cd-mine td { vertical-align: top; }
 .cd-dis p { margin: 4px 0 0; }
 .cd-unit-text { white-space: pre-wrap; font: 400 13px/1.45 var(--font-body), sans-serif; background: var(--sunk); border-radius: 8px; padding: 8px 10px; margin: 0; max-height: 220px; overflow: auto; }
 .cd-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }

@@ -8,11 +8,31 @@ import type { Field } from "@/lib/coding";
 type Other = { coder: string; values: Record<string, string> };
 
 /**
- * The codes for one unit: a choice per field, then Save, which goes on to the next unit. Settling: only the fields the
- * two coders disagreed on, with each one's code marked, and a note on what the team decided. Scores (0, 1, 2) can be
- * typed as keys, and Enter saves. The page keys it by unit, so each unit starts fresh.
+ * The codes for one unit: a choice per field, then Save, which goes on to the next unit (or `after`: going through
+ * one's own codes, the next of them). A code of one's own starts from what was saved, and saving it unchanged writes
+ * nothing. Settling: only the fields the two coders disagreed on, with each one's code marked, and a note on what the
+ * team decided. Scores (0, 1, 2) can be typed as keys, and Enter saves. The page keys it by unit, so each unit starts
+ * fresh.
  */
-export default function CodeUnit({ task, unit, coder, fields, initial, settle }: { task: string; unit: string; coder: string; fields: Field[]; initial: Record<string, string>; settle?: { open: string[]; codes: Other[] } }) {
+export default function CodeUnit({
+  task,
+  unit,
+  coder,
+  fields,
+  initial,
+  settle,
+  after,
+  label,
+}: {
+  task: string;
+  unit: string;
+  coder: string;
+  fields: Field[];
+  initial: Record<string, string>;
+  settle?: { open: string[]; codes: Other[] };
+  after?: string;
+  label?: string;
+}) {
   const router = useRouter();
   const [values, setValues] = useState<Record<string, string>>(initial);
   const [note, setNote] = useState("");
@@ -20,21 +40,24 @@ export default function CodeUnit({ task, unit, coder, fields, initial, settle }:
   const [err, setErr] = useState<string | null>(null);
   const shown = settle ? fields.filter((f) => settle.open.includes(f.id)) : fields;
   const complete = shown.every((f) => values[f.id]);
+  const unchanged = !settle && shown.every((f) => values[f.id] === initial[f.id]);
 
   const save = useCallback(async () => {
     if (!complete || busy) return;
     setBusy(true);
     setErr(null);
     try {
-      const r = await fetch("/api/admin/coding", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, unit, coder, values, settle: !!settle, note: settle ? note : undefined }) });
-      if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? `Failed (${r.status}).`);
-      router.push(`/admin/coding/${task}${settle ? "?settle=1" : ""}`);
+      if (!unchanged) {
+        const r = await fetch("/api/admin/coding", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, unit, coder, values, settle: !!settle, note: settle ? note : undefined }) });
+        if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? `Failed (${r.status}).`);
+      }
+      router.push(after ?? `/admin/coding/${task}${settle ? "?settle=1" : ""}`);
       router.refresh();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed.");
       setBusy(false);
     }
-  }, [busy, coder, complete, note, router, settle, task, unit, values]);
+  }, [after, busy, coder, complete, note, router, settle, task, unchanged, unit, values]);
 
   // keys: a score's digit picks it (a one-field ordinal task), Enter saves
   useEffect(() => {
@@ -82,7 +105,7 @@ export default function CodeUnit({ task, unit, coder, fields, initial, settle }:
       {settle && <input className="input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="What the team decided, and why (optional)" aria-label="Note on the settled code" />}
       <div className="cd-save">
         <button type="button" className="btn" disabled={!complete || busy} onClick={() => void save()}>
-          {settle ? "Settle and next" : "Save and next"}
+          {label ?? (settle ? "Settle and next" : "Save and next")}
         </button>
         <span className="note">{shown.some((f) => f.ordinal) && shown.length === 1 ? "Keys: 0, 1, 2 to score, Enter to save." : "Enter saves."}</span>
         {err && <span className="sd-hide-err">{err}</span>}

@@ -10,6 +10,7 @@ import {
   nextFor,
   pickCalibration,
   promptVersion,
+  revise,
   TASKS,
   unitState,
   type CodeRecord,
@@ -116,5 +117,24 @@ describe("a colleague and the AI", () => {
   });
   it("takes the first two codes by time, each coder once", () => {
     expect(firstTwo([c("b", "2", "0"), c("a", "1", "0"), c("a", "3", "0"), c("c", "4", "0")]).map((x) => x.coder)).toEqual(["a", "b"]);
+  });
+});
+
+describe("changing one's own code later", () => {
+  const cfg: TaskConfig = { second: "human", calibration: units.map((u) => u.id), guidance: "" };
+  it("keeps when it was first given and records the change; an unchanged save writes nothing", () => {
+    expect(revise(undefined, { score: "1" }, "t1")).toEqual({ values: { score: "1" }, at: "t1" });
+    expect(revise({ values: { score: "1" }, at: "t1" }, { score: "2" }, "t9")).toEqual({ values: { score: "2" }, at: "t1", changedAt: "t9" });
+    expect(revise({ values: { score: "1" }, at: "t1" }, { score: "1" }, "t9")).toBeNull();
+    expect(revise({ values: { mode: "C", idea: "none" }, at: "t1" }, { mode: "C", idea: "correct" }, "t9")?.changedAt).toBe("t9");
+  });
+  it("leaves the first two colleagues as they were, so a change by the first can't let a third coder's code count", () => {
+    const u = units[0]!;
+    const changed = revise({ values: { score: "2" }, at: "1" }, { score: "0" }, "9")!;
+    const codes: CodeRecord[] = [{ coder: "a", ...changed }, c("b", "2", "0"), c("x", "3", "2")];
+    const s = unitState(u, codes, undefined, cfg);
+    expect(firstTwo(s.human).map((x) => x.coder)).toEqual(["a", "b"]);
+    expect(s.final.score).toBe("0"); // now agreed with b
+    expect(s.open).toEqual([]);
   });
 });

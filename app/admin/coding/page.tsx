@@ -130,6 +130,11 @@ export default async function Page() {
                   </Link>
                 )}
                 {coder && !next && units.length > 0 && <span className="adm-pill ok">Nothing for you now</span>}
+                {coder && mine > 0 && (
+                  <Link className="btn ghost small" href={`/admin/coding/${task.id}?mine=1`}>
+                    Your codes ({mine})
+                  </Link>
+                )}
                 {s.open > 0 && (
                   <Link className="btn ghost small" href={`/admin/coding/${task.id}?settle=1`}>
                     Settle {s.open} disagreement{s.open === 1 ? "" : "s"}
