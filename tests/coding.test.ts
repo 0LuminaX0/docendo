@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AI,
+  aiAgreement,
   cohenKappa,
   firstTwo,
   gate,
@@ -137,6 +138,11 @@ describe("a colleague and the AI", () => {
     expect(mode.outcome!.kappa).toBe(1);
     expect(g.open).toBe(true);
     expect(gate(writing, run((i) => (i % 2 ? "A" : "C")), cfg).open).toBe(false);
+  });
+  it("leaves answers two colleagues differed on out of the AI's agreement, also once they are settled", () => {
+    const at = (settled: boolean) => units.map((u) => unitState(u, cfg.calibration.includes(u.id) ? [c("phil", "1", "0"), c("andrii", "2", u.id === cfg.calibration[0] ? "2" : "0"), c(AI, "3", "0", v)] : [], settled && u.id === cfg.calibration[0] ? { by: "phil", at: "4", values: { score: "0" } } : undefined, cfg));
+    expect(aiAgreement(reasons, at(true))[0]!.units).toBe(cfg.calibration.length - 1);
+    expect(aiAgreement(reasons, at(false))[0]!.units).toBe(cfg.calibration.length - 1);
   });
   it("offers a single colleague's codes for review, and keeps the first code for the agreement", () => {
     const cal = new Set(cfg.calibration);

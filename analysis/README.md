@@ -4,7 +4,7 @@
 - [quantitative.ipynb](quantitative.ipynb): the quantitative questions in depth: distributions, alternative tests and models, the test's items, 42 combinations of analysis choices, mediation, and the sample a next study needs. It writes [results.json](results.json) and the report's figures.
 - [The PDF report](../report/Group_G_Team_Docendo_analysis-report.pdf) (source: [report/analysis/](../report/analysis/)) explains every step: why it was run, how the method works and what it showed. Start here.
 
-The results are for 16 learners, 8 per condition. One further learner, whose score was an outlier, is left out; the report (section 2.1) and both notebooks give the reason and the results with this learner included. The written answers have been coded by an AI only, so the numbers that rest on them are provisional and marked as such.
+The results are for 16 learners, 8 per condition. One further learner, whose score was an outlier, is left out; the report (section 2.1) and both notebooks give the reason and the results with this learner included. The written answers were coded on the website: people coded a calibration set of each task, and an AI coded the remaining reasons and practice writing after it agreed with them (report, section 10). The themes in the open answers are an AI's first pass and have not been reviewed.
 
 The repository is public and holds no participant data: no learners' words and no session ids. The exports stay in `data/`, which git ignores.
 
@@ -20,4 +20,4 @@ analysis/.venv/Scripts/python -m jupyter nbconvert --to notebook --execute --inp
 cd report/analysis && latexmk -xelatex analysis-report.tex       # the PDF
 ```
 
-The notebooks take the newest `data/export-*`. [coding.py](coding.py) prepares the written answers for coding and computes the agreement between raters.
+The notebooks take the newest `data/export-*`. The codes come from `coding.csv`, downloaded from the admin panel's Coding page into `data/coding/` (as `docendo-coding-<date>.csv`). [coding.py](coding.py) reads it, computes the agreement between raters and the final codes, and can also prepare the answers for coding offline.

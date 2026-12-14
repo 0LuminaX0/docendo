@@ -108,6 +108,34 @@ def agreement(raters: dict[str, dict], units: set[str] | None = None) -> pd.Data
     return pd.DataFrame(rows)
 
 
+def panel_agreement() -> pd.DataFrame:
+    """The admin panel's agreement, from the codes given before anyone saw another's: colleague and colleague, then the AI
+    against the colleagues on each half of the calibration set. An answer two colleagues coded differently is left out
+    against the AI, also once it is settled, because the team saw the AI's code while settling. The practice writing gets
+    an extra row for what declared test 3 counts: an explanation (Constructive or Interactive) or not."""
+    got: dict[tuple, dict] = {}
+    for r in panel_rows():
+        if r["kind"] == "code" and r["cal"].lower() == "true" and (r["rater"] == "human" or r["current"].lower() == "true"):
+            got.setdefault((r["task"], r["field"], r["unit"], r["half"]), {})[r["coder"]] = r["value"]
+    rows = []
+    def add(task, name, who, pairs, cats, ordinal):
+        if pairs:
+            rows.append({"task": task, "field": name, "raters": who, "answers": len(pairs), "same code": float(np.mean([a == b for a, b in pairs])), "kappa": kappa(pairs, cats, ordinal)})
+    for t in load():
+        for f in t["fields"]:
+            cats, o = [c["value"] for c in f["codes"]], bool(f.get("ordinal"))
+            here = {k: v for k, v in got.items() if k[:2] == (t["id"], f["id"])}
+            people = lambda v: [x for c, x in sorted(v.items()) if c != "ai"]
+            add(t["id"], f["id"], "person and person", [tuple(people(v)[:2]) for v in here.values() if len(people(v)) > 1], cats, o)
+            for half, name in (("check", "AI and people, held-out half"), ("tune", "AI and people, tuning half")):
+                p = [(people(v)[0], v["ai"]) for k, v in here.items() if k[3] == half and "ai" in v and len(set(people(v))) == 1]
+                add(t["id"], f["id"], name, p, cats, o)
+                if f["id"] == "mode":
+                    g = lambda x: "explains" if x in "CI" else "not"
+                    add(t["id"], "mode: explains or not", name, [(g(a), g(b)) for a, b in p], ["explains", "not"], False)
+    return pd.DataFrame(rows)
+
+
 def final_codes() -> pd.DataFrame:
     """One code per answer and field, and where it comes from: settled by the team, else the colleagues' shared code, else
     the AI's (provisional until the colleagues' kappa with it is at least .61): the admin panel's if its coding.csv is

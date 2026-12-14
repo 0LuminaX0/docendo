@@ -411,13 +411,17 @@ export function humanAgreement(task: Task, units: UnitState[]): FieldAgreement[]
   });
 }
 
-/** The AI (current guidance) against the human reference, on one half of the calibration set or all of it. */
+/**
+ * The AI (current guidance) against the human codes, on one half of the calibration set or all of it. An answer two
+ * colleagues coded differently is left out, also once it is settled: the team sees the AI's code while settling.
+ */
 export function aiAgreement(task: Task, units: UnitState[], half?: "tune" | "check"): FieldAgreement[] {
   return task.fields.map((f) => {
     const pairs: Pair[] = [];
     for (const u of units) {
       if (!u.cal || (half && u.half !== half) || !u.ai) continue;
-      const h = u.reference[f.id];
+      const [x, y] = firstTwo(u.human).map((c) => c.values[f.id]);
+      const h = y === undefined || x === y ? x : undefined;
       const a = u.ai.values[f.id];
       if (h && a) pairs.push([h, a]);
     }
@@ -470,6 +474,8 @@ export function gate(task: Task, units: UnitState[], cfg: TaskConfig): Gate {
   if (missing) return { open: false, why: `${missing} of ${cal.length} calibration answers still need a colleague's code.`, agreement };
   const noAi = cal.filter((u) => !u.ai).length;
   if (noAi) return { open: false, why: `The AI hasn't coded ${noAi} calibration answers with the current guidance yet.`, agreement };
+  // people coded every answer themselves: nothing rests on the AI
+  if (units.every((u) => u.cal && u.fields.every((f) => u.final[f.id] !== null))) return { open: true, why: "People coded and settled every answer; none of the AI's codes are used.", agreement };
   const weak = weakOf(task, agreement);
   if (weak.length) return { open: false, why: `The AI is below κ ${KAPPA_MIN} on the held-out half for ${weak.map((a) => a.label).join(", ")}: improve its guidance from the tuning half and run it again.`, agreement };
   return { open: true, why: "The AI agrees substantially with your codes on the held-out half: it may code the rest.", agreement };

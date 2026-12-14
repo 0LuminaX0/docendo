@@ -1,5 +1,6 @@
-% The quantitative analysis, as a report. Build:  cd report/analysis && latexmk -xelatex analysis-report.tex
-% Numbers: analysis/results.json and figures: analysis/figures/report/, both written by analysis/quantitative.ipynb.
+% The analysis of the main study, as a report. Build:  cd report/analysis && latexmk -xelatex analysis-report.tex
+% Numbers: analysis/results.json and figures: analysis/figures/report/, both written by analysis/quantitative.ipynb;
+% the written answers (Section 10): analysis/analysis.ipynb.
 \documentclass[11pt,a4paper,DIV=12,numbers=noenddot]{scrartcl}
 \usepackage{fontspec}
 \setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Semibold,ItalicFont=*-Italic,BoldItalicFont=*-SemiboldItalic,Numbers=Lining]
@@ -10,7 +11,7 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Docendo: analysis of the main study},pdfauthor={Andrii Negrub, Phil Gustke, Rafael Cruz}}
 \definecolor{direct}{HTML}{257DE0}\definecolor{recursive}{HTML}{F47230}\definecolor{ink}{HTML}{2B2F36}\definecolor{muted}{HTML}{6B717B}
-\graphicspath{{../../analysis/figures/report/}{./}}
+\graphicspath{{../../analysis/figures/report/}{../../analysis/figures/}{./}}
 \newcommand{\src}[1]{\par\vspace{2pt}{\footnotesize\color{muted}\raggedright Source: #1\par}}
 \newcommand{\file}[1]{{\small\nolinkurl{#1}}}
 \newcommand{\p}{\textit{p}}\newcommand{\dd}{\textit{d}}
@@ -31,12 +32,14 @@
 \begin{center}
 {\sffamily\bfseries\LARGE Docendo: analysis of the main study\par}\vspace{.5em}
 {\large Andrii Negrub, Phil Gustke, Rafael Cruz\par}\vspace{.2em}
-{\color{muted}CS-411 Digital Education, EPFL. Working report, 14 December 2026\par}
+{\color{muted}CS-411 Digital Education, EPFL. 14 December 2026\par}
 \end{center}
 
 \section{The finding and the state of the work}
 
-Learners who watched an AI classmate use what they had taught it, and corrected it, got 6.00 of 7 items right on the final test. Learners who solved the same practice problems themselves got 5.25. The direction is the one Okita and Schwartz reported in 2013. With 8 learners in each group, a gap of this size also appears by luck too often to count as shown (Section~\ref{sec:ideas}). A next study needs 29 learners per group if the true effect is as large as the original's larger figure, and 73 if it is as large as its smaller one.
+Learners who watched an AI classmate use what they had taught it, and corrected it, got 6.00 of 7 items right on the final test. Learners who solved the same practice problems themselves got 5.25. The first group also explained an idea in writing on 20 of their 32 practice problems, the second on 6 of 32, mainly because Kai made more mistakes to explain. In the test, both groups justified their answers equally well.
+
+The direction of the score is the one Okita and Schwartz reported in 2013. With 8 learners in each group, a gap of this size also appears by luck too often to count as shown (Section~\ref{sec:ideas}). A next study needs 29 learners per group if the true effect is as large as the original's larger figure, and 73 if it is as large as its smaller one.
 
 Every step below opens with a grey card: why we ran it, how the method works, and which value would have been a good sign. Our result follows. Section~\ref{sec:ideas} builds the ideas that all the steps share, and the table in Appendix~\ref{app:numbers} lists every number in one place.
 
@@ -47,30 +50,32 @@ Every step below opens with a grey card: why we ran it, how the method works, an
 \toprule
 Claim & Evidence & Status & Section\\
 \midrule
-Recursive learners score higher on the test & 6.00 against 5.25; \p{} = .09, and .04 with the pretest taken into account (.08* corrected) & Leans & \ref{sec:nine}, \ref{sec:curves}\\
+Recursive learners score higher on the test & 6.00 against 5.25; \p{} = .09, and .04 with the pretest taken into account (.08 corrected) & Leans & \ref{sec:nine}, \ref{sec:curves}\\
+Recursive learners explain more during practice & on 20 against 6 of 32 problems; corrected \p{} = .03 & Holds & \ref{sec:qual}\\
+Recursive learners give better reasons in the test & 9.25 against 9.25 of 14 points; \p{} = 1.00 & Not shown & \ref{sec:qual}\\
 The help is larger for learners who knew little & \p{} = .008, but we had not predicted it & Leans & \ref{sec:curves}\\
 Recursive learners feel responsible for Kai & 5.4 against 2.6 of 7; corrected \p{} = .04 & Holds & \ref{sec:resp}\\
 Kai makes more mistakes the less it was taught & rank correlation $-0.78$; \p{} = .03 & Holds & \ref{sec:process}\\
 A wrong first answer makes a problem take longer & about twice as long; \p{} < .001 & Holds & \ref{sec:time}\\
-Effort, responsibility or writing* explain the score & no link from any of them to the score & Not shown & \ref{sec:why}\\
+Effort, responsibility or writing explain the score & no link from any of them to the score & Not shown & \ref{sec:why}\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{table}[htbp]
-\caption{What has been done and what has not.}\label{tab:done}
+\caption{What this report rests on.}\label{tab:done}
 \small
 \begin{tabularx}{\textwidth}{@{}P{2.3cm}L@{}}
 \toprule
-\textbf{Done} & Everything that comes from numbers the app recorded: test scores, single items, pretest, practice results, times, ratings, and the size of the next study.\\
-\textbf{Not done} & The qualitative analysis. No person has coded the written answers yet. Two of our three declared tests depend on them (Section~\ref{sec:qual}).\\
-\textbf{Provisional} & An AI has coded the written answers as a first pass. Every number that rests on it is marked with * and can change.\\
+\textbf{From the app's log} & Test scores, single items, pretest, practice results, times, ratings, and the size of the next study.\\
+\textbf{From the written answers} & The reasons given in the test, the writing in practice, and how learners dealt with mistakes. People coded a first set, and an AI coded the rest of the reasons and the practice writing after it agreed with them (Section~\ref{sec:qual}).\\
+\textbf{First pass only} & The themes in the open answers: drafted by an AI, not reviewed, and used for no result in this report.\\
 \textbf{Outside this study} & Whether the learning lasts (there was no later test), and which part of the recursive practice would cause a gain (Section~\ref{sec:limits}).\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Before any written answer was coded we declared three tests, the ones our conclusions rest on: (1) do recursive learners score higher on the final test, (2) do they give better written reasons, and (3) do they explain more during practice? The first is done. The other two wait for the coding. Everything else in this report is exploration, which can suggest ideas and cannot confirm them.
+Before any written answer was coded we declared three tests, the ones our conclusions rest on: (1) do recursive learners score higher on the final test, (2) do they give better written reasons, and (3) do they explain more during practice? All three are done: the corrected \p-values are .08, 1.00 and .03. Everything else in this report is exploration, which can suggest ideas and cannot confirm them.
 
 \section{The study and who is counted}
 
@@ -98,7 +103,7 @@ The groups started level: the mean pretest was 2.4 and 2.5 of 5, and learners ha
 
 The value is 2.50, above the limit, and Cook's distance is the largest of all learners. The result would describe this person more than the method, so we left the learner out.
 
-Three things belong beside this decision. The score is no error: the learner taught Kai all seven facts and finished every step. Our plan (report M4) had no rule for low scores, so we decided after seeing the score, while the study was still running, and a later learner took the place. And the decision matters: with this learner the difference is 0.31 items instead of 0.75 (\dd{} = 0.24, \p{} = .62), and the declared test of Section~\ref{sec:curves} gives .64 instead of .04. Even where the conditions do not differ at all, dropping the lowest score of one group adds about 0.2 to \dd{} on average. The next study should fix its rule before the data come in. The rest of this report is about the 16.
+Three things belong beside this decision. The score is no error: the learner taught Kai all seven facts and finished every step. Our plan (report M4) had no rule for low scores, so we decided after seeing the score, while the study was still running, and a later learner took the place. And the decision matters: with this learner the difference is 0.31 items instead of 0.75 (\dd{} = 0.24, \p{} = .62), and the declared test of Section~\ref{sec:curves} gives .64 instead of .04. The result on explaining in practice weakens as well, from a corrected .03 to .095. Even where the conditions do not differ at all, dropping the lowest score of one group adds about 0.2 to \dd{} on average. The next study should fix its rule before the data come in. The rest of this report is about the 16.
 
 \section{Four ideas behind every test}\label{sec:ideas}
 
@@ -252,7 +257,7 @@ It is below .05, and three things stand against reading it as proof.
 
 \textbf{It hangs on single people.} Leaving out any one learner moves it between .002 and .114, and in 10 of 16 cases it ends above .05. A solid result would stay below .05 whoever is left out.
 
-\textbf{It is one of three declared tests.} Each test has a 5\% chance of a false alarm, so three together have about 14\%. Holm's method pays for this: the smallest of three \p-values had three chances to come out small by luck, so it is multiplied by 3. After it two tests are left, so the next is multiplied by 2, and the last by 1. Ours is the middle one, so .040 becomes .08*. The order can change once people have coded the written answers.
+\textbf{It is one of three declared tests.} Each test has a 5\% chance of a false alarm, so three together have about 14\%. Holm's method pays for this: the smallest of three \p-values had three chances to come out small by luck, so it is multiplied by 3. After it two tests are left, so the next is multiplied by 2, and the last by 1. Ours is the middle one, so .040 becomes .08. The smallest is the test on explaining in practice (Section~\ref{sec:qual}), .010, which becomes .03.
 
 \textbf{It was declared late.} We fixed the three tests on 8 December, after the data were in and before any written answer was coded. That binds us less than a plan made before the study.
 
@@ -343,16 +348,16 @@ The other five show nothing that survives correction. Recursive learners leaned 
 \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
  b/.style={draw=ink,rounded corners=2pt,minimum width=1.8cm,minimum height=.8cm,align=center,font=\small},
  l/.style={font=\footnotesize,align=center}]
-\foreach \x/\m/\pa/\qa/\pb/\qb/\pc in {0/{constructive\\writing*}/1.29/.005/{$-0.13$}/.66/{0.92, \p{} = .13},8.0/{feeling\\responsible}/1.42/.001/{$-0.09$}/.78/{0.88, \p{} = .18}}{
+\foreach \x/\m/\pa/\qa/\pb/\qb/\pc in {0/{constructive\\writing}/1.29/.005/{$-0.13$}/.66/{0.92, \p{} = .13},8.0/{feeling\\responsible}/1.42/.001/{$-0.09$}/.78/{0.88, \p{} = .18}}{
  \node[b] (c) at (\x,0) {recursive}; \node[b,minimum width=2.2cm,minimum height=1.05cm] (m) at (\x+2.6,2.2) {\m}; \node[b] (y) at (\x+5.2,0) {final test};
  \draw[->,line width=1.1pt] (c) -- (m); \draw[->,dashed] (m) -- (y); \draw[->,dashed] (c) -- (y);
  \node[l,anchor=east] at (\x+.95,1.35) {\textit{a} = \pa\\\p{} = \qa}; \node[l,anchor=west] at (\x+4.25,1.35) {\textit{b} = \pb\\\p{} = \qb}; \node[l,anchor=north] at (\x+2.6,-.1) {\textit{c}$'$ = \pc};}
 \end{tikzpicture}
 \caption{Two mediation models. The condition changes both mediators clearly (solid arrows), and neither goes with the score among learners of the same condition (dashed arrows).}\label{fig:med}
-\src{\file{quantitative.ipynb}, section 10.1. Mediators in standard deviations, scores in items, \textit{c}$'$: the difference that remains once the mediator is taken into account. \p-values from regressions, uncorrected. * Provisional: coded by the AI only.}
+\src{\file{quantitative.ipynb}, section 10.1. Mediators in standard deviations, scores in items, \textit{c}$'$: the difference that remains once the mediator is taken into account. \p-values from regressions, uncorrected.}
 \end{figure}
 
-We tried five candidates. Figure~\ref{fig:med} shows the two with a strong first half. The condition clearly changes how responsible learners feel and how much they explain in practice*, meaning that they write a reason or a rule instead of a bare answer. Neither goes with the score inside a group. The products are $-0.17$* and $-0.13$ items, with intervals from $-1.4$ to 0.5 and from $-1.7$ to 0.9, so both include 0. Effort, characters written and time on the test fail as well.
+We tried five candidates. Figure~\ref{fig:med} shows the two with a strong first half. The condition clearly changes how responsible learners feel and how much they explain in practice, meaning that they write a reason or a rule instead of a bare answer. Neither goes with the score inside a group. The products are $-0.17$ and $-0.13$ items, with intervals from $-1.4$ to 0.5 and from $-1.7$ to 0.9, so both include 0. Effort, characters written and time on the test fail as well.
 
 The method needs differences to explain, and this is why it failed: six of eight recursive learners have the same score. Writing many corrections also means having taught Kai badly, which pulls the other way. And with 16 people only a very strong path would show. Our data contain no sign of these processes, which is weaker than saying that they play no part.
 
@@ -366,33 +371,64 @@ The method needs differences to explain, and this is why it failed: six of eight
 
 Adjusting the main comparison for anything measured before the practice never makes the gap clearer. Adjusting for minutes in practice gives \p{} = .02, and we do not use it: practice comes after the conditions part, so its length may itself be an effect of the condition, and it was one of eight attempts.
 
-\section{The written answers: not done yet}\label{sec:qual}
+\section{The written answers}\label{sec:qual}
 
-This is the open half of our analysis. \textbf{No person has coded the answers yet.} Numbers cannot replace it: the score says that a learner chose the right option, and only the written reason says whether the learner understood why.
+The score says that a learner chose the right option. Only the written reason says whether the learner understood why, and only the writing in practice shows whether they explained anything. Two of our three declared tests are about these texts.
+
+\subsection{Turning text into numbers}
 
 \step{Written answers have to become comparable before they can answer a research question, and one reader's opinion is not evidence.}
-{A \emph{codebook} defines the categories. Two raters code the same answers without seeing each other's codes. \emph{Cohen's kappa} measures their agreement beyond luck. If two raters agree on 80\% of answers and guessing would give 50\%, kappa is $(.80-.50)/(1-.50)=.60$. Where they disagree, the codebook is sharpened and they code new answers.}
-{Kappa of .61 or more, called substantial. Then one rater may do the rest. Below that, codes say more about the rater than about the learner.}
+{A \emph{codebook} defines the categories. Two raters code the same answers without seeing each other's codes. \emph{Cohen's kappa} measures their agreement beyond luck. If two raters agree on 80\% of answers and guessing would give 50\%, kappa is $(.80-.50)/(1-.50)=.60$. Where they disagree, the rules are sharpened.}
+{Kappa of .61 or more, called substantial (Landis and Koch, 1977). Then one rater may do the rest. Below that, codes say more about the rater than about the learner.}
+
+\textbf{What we coded.} Each \emph{reason} in the test gets 2 points if it names both ideas of the question's rubric, 1 for one of them, and 0 for neither. An empty reason gets 0. The \emph{writing in practice} (a correction to Kai, or the direct learner's working and what they thought had gone wrong) is sorted with the ICAP scale of Chi and Wylie (2014). Three invented examples show what a rater decides. ``$(8+6)/2=7$'' is \emph{active}: it uses the numbers given and explains nothing. ``Picking B again pulls its lucky first result down, and then greedy moves on'' is \emph{constructive}: it states the rule behind the answer. ``In your second step you give up on A after one bad day. Why would one day settle it?'' is \emph{interactive}: it takes up Kai's own reasoning. \emph{Passive} writing has no content. Declared test 3 counts the problems on which a learner explained something, so constructive or interactive.
+
+\textbf{Who coded.} We drew a calibration set for each task, and people coded it alone. Then an AI (Claude Sonnet 5.5) coded the same answers with the codebook and our guidance. Half of the set served to improve the guidance and the other half to check it. Because the AI agreed with us there, it coded the remaining answers: 78 of the 105 reasons and 16 of the 36 pieces of practice writing (Table~\ref{tab:kappa}).
 
 \begin{table}[htbp]
-\caption{The three coding tasks. The last column rests on an AI alone.}\label{tab:qual}
+\caption{Agreement between raters, measured on the codes given before anyone discussed or compared them. AI: on the half of the calibration set that was kept for checking.}\label{tab:kappa}
 \small
-\begin{tabularx}{\textwidth}{@{}P{3.5cm}LP{4.2cm}@{}}
+\begin{tabularx}{\textwidth}{@{}LP{3.5cm}P{3.5cm}l@{}}
 \toprule
-Written answers & What they would show & Provisional*\\
+What is coded & Two people & People and the AI & Used in a test?\\
 \midrule
-Reasons on the final test (111) & Declared test 2: do recursive learners justify their answers better? Each reason gets 0, 1 or 2 points & 7.88 against 7.75 of 14, \p{} = .94: no difference\\
-Writing in practice (37 pieces) & Declared test 3: do they explain more? The ICAP scale sorts writing from passive over active (repeats what is given) to constructive (explains) and interactive (builds on Kai's reasoning) & explained on 2.5 against 0.75 of 4 problems, corrected \p{} = .03\\
-Open questions after the test & How learners judged Kai, dealt with mistakes, and what helped & themes drafted, not reviewed\\
+Reasons in the test, 0 to 2 & .67 on 27 answers & .79 on 11 & yes, test 2\\
+Practice: explains or not & one person coded & 1.00 on 10 & yes, test 3\\
+Practice: constructive or interactive & one person coded & .43 on 10 (all four ICAP codes) & no\\
+Practice: is the stated idea right? & one person coded & .17 on 10 & no\\
+What learners did after a wrong mark & .40 on 12 & not needed & no\\
+Whose mistake it was & .63 on 12 & not needed & no\\
+What learners did before judging Kai & .72 on 7 & not needed & no\\
 \bottomrule
 \end{tabularx}
+\src{\file{analysis.ipynb}, section 4. Reasons: kappa with quadratic weights, so being one point apart counts less than two.}
 \end{table}
 
-Three invented examples show what a rater decides about writing in practice. ``$(8+6)/2=7$'' is \emph{active}: it uses the numbers given and explains nothing. ``Picking B again pulls its lucky first result down, and then greedy moves on'' is \emph{constructive}: it states the rule behind the answer. ``In your second step you give up on A after one bad day. Why would one day settle it?'' is \emph{interactive}: it takes up Kai's own reasoning.
+\textbf{What went wrong on the way.} At first the AI was too strict with the reasons, asking for the rubric's full wording where we accepted everyday words; on the checking half its kappa with us was .13. We rewrote the guidance. For the practice writing the AI saw far more interactive pieces than we did, and that line stayed unreliable. Test 3 does not need it, because it counts both kinds as explaining.
 
-An AI has coded everything twice with the codebook, and its two runs agree with each other (kappa .80 to 1). That shows the codebook can be applied consistently. It does not show that the codes are right, because one model shares its own blind spots. If the third test holds up, the reason may be simple: people explain a mistake only when there is one, and Kai made many more mistakes than direct learners did.
+\textbf{How far to trust the codes.} Three limits. Whoever revised the AI's guidance for the reasons had already seen where it differed from us on the checking half, so the .79 is not a fully blind check. We decided what the practice writing must agree on (explains or not) on the day of the coding, with the codes in hand; on all 20 pieces, both halves together, the two raters agree on 18. And one person coded the practice writing. After reading the AI's reasons, this person took its code on all 7 pieces where the two still differed, 2 of which change the count of test 3. We give that result with both versions.
 
-What is left: one person codes about 30 answers alone (round 1, about 25 minutes), we compare with the AI and repair the codebook, the person codes about 30 new answers (round 2), and kappa decides. Afterwards the second and third declared test, the Holm correction in Section~\ref{sec:curves}, the mediation through writing and the themes have to be updated.
+\subsection{Test 2: are the reasons better?}
+
+No. Both groups earned 9.25 of 14 points on average. At the same pretest the difference is 0.0 points, with an interval from $-2.7$ to 2.7 and \p{} = 1.00. The higher score of the recursive group does not show in their reasons. The interval is wide, so a real difference of two points in either direction could still have escaped us.
+
+\subsection{Test 3: do they explain more during practice?}
+
+Yes. Recursive learners explained something on 2.5 of 4 problems on average, direct learners on 0.75 (Mann-Whitney \p{} = .010, corrected .03). With the codes given before the review it is 2.4 against 0.6, \p{} = .015, corrected .04. This is the only declared test that stays below .05 after the correction.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{3-process.png}
+\caption{Left: how many first answers were wrong, and after how many of these mistakes the learner explained something (full colour). Right: the number of problems with an explanation, one mark per learner; this also counts explanations written without a mistake.}\label{fig:explain}
+\src{\file{analysis.ipynb}, section 6.}
+\end{figure}
+
+Figure~\ref{fig:explain} shows where this comes from. People explain a mistake only when there is one, and Kai made 20 where direct learners made 6. Recursive learners answered every one of Kai's 20 mistakes with an explanation. Direct learners did so for 3 of their own 6, too few to compare the rates. Part of this is our design: Kai can only be right when its notebook holds every fact a problem needs, and one planted misreading makes sure that nearly everyone corrects it once. So the result says that \textbf{an AI pupil's mistakes reliably make learners explain}. It does not say that recursive learners are better explainers, and test 2 and the mediation in Section~\ref{sec:why} give no sign that the extra explaining paid off in the test.
+
+\subsection{How learners dealt with mistakes}
+
+Two of us coded what learners said about practice after the test, and settled the differences. These are counts of a few people, and they describe rather than test.
+
+All seven recursive learners who answered the question had worked out their own answer before judging Kai's, and two of them also went through Kai's steps. So the recursive condition contained the work of the direct one, plus a pupil to diagnose. Asked what they did after a wrong mark, three of the seven recursive learners spoke of their own teaching as the cause and two of Kai's mistake. The two direct learners who described one spoke of their own understanding, and three of the five had seen no wrong mark at all.
 
 \section{The original study and the size of the next one}\label{sec:orig}
 
@@ -450,7 +486,8 @@ Better items are the other way to more power (Section~\ref{sec:items}). We simul
 \item Recursive learners scored 0.75 items higher out of 7 (\dd{} = 0.91, 95\% interval $-0.14$ to 1.93, \p{} = .09, 8 per group). The direction is the same as in the original study.
 \item With 8 per group we had a 29\% chance of detecting an effect of \dd{} = 0.75. Detecting it with 80\% power takes 29 learners per group, and 73 if the true effect is 0.47.
 \item Recursive learners felt more responsible for Kai's learning (5.4 against 2.6 of 7, corrected \p{} = .04).
-\item Kai's mistakes gave recursive learners three times as many occasions to explain an idea: 20 against 6 in 32 problems.
+\item Recursive learners explained an idea in writing on 20 of 32 practice problems, direct learners on 6 (corrected \p{} = .03). The reason is that Kai's mistakes gave them three times as many occasions: 20 against 6.
+\item The reasons given in the test were equally good in both groups (9.25 of 14 points).
 \end{enumerate}
 
 The results do not establish that recursive feedback works better, nor that we replicated the original, and they do not tell whether a larger sample would have made the difference significant: a larger sample shows a true effect more reliably, and we do not know whether this one is true.
@@ -475,7 +512,7 @@ The results do not establish that recursive feedback works better, nor that we r
 Number & What it says & Good value & Ours\\
 \midrule
 \p-value & how often luck alone gives a gap this large & below .05 & .08 to .16; declared test .040\\
-\p{} after Holm & the same, paying for several tests & below .05 & .08*\\
+\p{} after Holm & the same, paying for several tests & below .05 & score .08, reasons 1.00, explaining .03\\
 Cohen's \dd & the gap in units of the learners' spread & 0.5 medium, 0.8 large & 0.91\\
 95\% interval of \dd & true effects the data do not contradict & narrow, without 0 & $-0.14$ to 1.93\\
 Power & chance of finding a true effect & 80\% & 29\% for \dd{} = 0.75\\
@@ -490,20 +527,20 @@ Rank correlation & do two orders match? & near $-1$ or 1 & $-0.78$, teaching and
 $a\times b$ & effect that travels through a mediator & interval without 0 & all five include 0\\
 Silhouette & are the clusters separate? & above 0.5 & 0.17\\
 Bayes factor & how much better ``an effect'' fits & 3 or more & 1.2\\
-Cohen's kappa & do two raters agree beyond luck? & .61 or more & not measured yet\\
+Cohen's kappa & do two raters agree beyond luck? & .61 or more & .67 two people, .79 with the AI (reasons)\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Files and how to run them}
 
-The numbers come from \file{analysis/quantitative.ipynb}, which also writes \file{analysis/results.json} and the figures. The declared tests and the provisional coded results are in \file{analysis/analysis.ipynb}. Both read the newest export in \file{data/} (13 December 2026), which holds participants' words and is kept out of the public repository. \file{analysis/README.md} explains how to run them.
+The numbers come from \file{analysis/quantitative.ipynb}, which also writes \file{analysis/results.json} and the figures. The declared tests and the coded answers are in \file{analysis/analysis.ipynb}. Both read the newest export in \file{data/} (13 December 2026) and the codes made on 14 December, which hold participants' words and are kept out of the public repository. \file{analysis/README.md} explains how to run them.
 
 \clearpage
 \section{Everything tried, and what came of it}\label{app}
 
 \begin{table}[h!]
-\caption{All analyses, also those that led nowhere, so that nobody has to try them again. They are in \file{quantitative.ipynb}.}\label{tab:tried}
+\caption{All analyses, also those that led nowhere, so that nobody has to try them again. They are in \file{quantitative.ipynb}, the last two in \file{analysis.ipynb}.}\label{tab:tried}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}P{4.6cm}LP{5.2cm}@{}}
 \toprule
@@ -528,13 +565,14 @@ Fifteen correlations with the score & strongest 0.58 & None survives correction\
 Clusters of learners & no tighter than in shuffled data & No types\\
 Transitions between problems & no carry-over & The problem decides\\
 Mixed model of time per problem & wrong first answer: 2.2 times as long & Holds\\
-Coding of the written answers & AI only & \textbf{Not done by a person}\\
+First guidance for the AI rater (reasons) & kappa .13 with us & Failed: it wanted the rubric's wording. Rewritten, .79\\
+Constructive against interactive & kappa .43 & Failed: not reliable, and no test uses it\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section*{References}
-\begin{small}
+\begin{footnotesize}\setlength{\parskip}{.3em}
 Chi, M. T. H., and Wylie, R. (2014). The ICAP framework: Linking cognitive engagement to active learning outcomes. \emph{Educational Psychologist}, 49(4), 219--243.
 
 Landis, J. R., and Koch, G. G. (1977). The measurement of observer agreement for categorical data. \emph{Biometrics}, 33(1), 159--174.
@@ -543,6 +581,6 @@ Okita, S. Y., and Schwartz, D. L. (2013). Learning by teaching human pupils and 
 
 Simonsohn, U., Simmons, J. P., and Nelson, L. D. (2020). Specification curve analysis. \emph{Nature Human Behaviour}, 4, 1208--1214.
 
-CS-411 course material: ``Comparing groups'' (P. Jermann) for tests, assumptions, transformations, ANCOVA, chi-square and mediation; lecture 10 for process data.
-\end{small}
+CS-411 course material: ``Comparing groups'' (P. Jermann) for tests, assumptions, transformations, ANCOVA, chi-square and mediation; lecture 10 for process data and raters.
+\end{footnotesize}
 \end{document}

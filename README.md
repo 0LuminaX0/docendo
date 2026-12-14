@@ -123,7 +123,7 @@ Docendo replicates a classic finding with a modern tutee. Okita and Schwartz (20
 
 Here both groups watch the same lesson and teach Kai the same way. Only the practice differs: one group solves the problems themselves (direct feedback), the other watches Kai solve them from what it was taught (recursive feedback). The final test compares the two. Each participant's access code assigns their group, in balanced blocks.
 
-**Results.** The [report](report/Group_G_Team_Docendo_analysis-report.pdf) explains the analysis step by step, and the notebooks behind it are in [analysis/](analysis/README.md). The written answers have so far been coded by an AI only, so every number that rests on them is provisional. The slides are in [presentation/](presentation/Docendo_presentation_public.pdf).
+**Results.** The [report](report/Group_G_Team_Docendo_analysis-report.pdf) explains the analysis step by step, and the notebooks behind it are in [analysis/](analysis/README.md). The written answers were coded by people and, after it agreed with them, an AI (section 10 of the report). The slides are in [presentation/](presentation/Docendo_presentation_public.pdf).
 
 ## Run it yourself
 
