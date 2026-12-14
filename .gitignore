@@ -24,6 +24,18 @@ CLAUDE.local.md
 /presentation/*
 !/presentation/Docendo_presentation_public.pdf
 !/presentation/Docendo_presentation_v2.pdf
+# clone slides for the PowerPoint, with the screenshots they use
+!/presentation/clones/
+/presentation/clones/*
+!/presentation/clones/1-what-we-did.pdf
+!/presentation/clones/img/
+/presentation/clones/img/*
+!/presentation/clones/img/1-notes-lit.png
+!/presentation/clones/img/1-kai-solves-lit.png
+!/presentation/clones/img/2-who-wrong.png
+!/presentation/clones/img/3-correct-short.png
+!/presentation/clones/img/4-notes-wide.png
+!/presentation/clones/img/5-who-right.png
 
 # analysis environment (uv venv analysis/.venv && uv pip install -r analysis/requirements.txt)
 analysis/.venv/
